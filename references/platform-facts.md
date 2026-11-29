@@ -314,7 +314,7 @@ Only the original author can open the workshop. It starts closed and must be ope
 | Original author's DLC | `dlc` | Openings, display rules and Lorebook entries |
 | Another player's extension | `lorebook` | Lorebook entries for one agent configuration, private until the player grants review consent |
 
-Each author DLC allows 5,000 enabled, always-included Lorebook characters (Unicode code points). Each player extension, including private and universal extensions, allows 1,500. Triggered entries are excluded from this limit.
+Each author DLC allows 5,000 enabled, always-included Lorebook characters (Unicode code points). Each player extension, including private and universal extensions, allows 1,500. Triggered entries are excluded from this limit. An author DLC's single-entry limit follows the source card's language: 15,000 Unicode code points for Chinese, 22,500 for Japanese or Korean, and 45,000 for English. Read the applicable limit from `card.entryContentMax` in the author's draft. Save and publish reject oversized entries with `entry_content_limit` and `detail.max`. An entry longer than 5,000 characters fits only as a triggered entry when enabled.
 Entries join the card's recall pool. Enabled DLC openings join the picker in player order. A private universal extension can be manually added to individual cards from the play window.
 
 Original authors publish and unpublish their own DLC. Ask before either action.

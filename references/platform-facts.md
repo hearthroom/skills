@@ -579,10 +579,17 @@ expressions, `_.move`, EJS, script hooks, `$meta.template`, world cards.
 ## Chat pages
 
 **Sandbox** (default for new cards): the card's rules and scripts run in an
-isolated page. Styles and scripts can restyle the whole chat screen; scripts
-cannot read the player's login state or make requests to external URLs
-(`<script src>`, images, fonts load; `fetch` reaches only the media library, so
-keep JSON and WASM there). Credit-spending actions answer only the player's clicks.
+isolated page. Styles and scripts can restyle the whole chat screen. The
+player's login state stays outside the frame. External `fetch()` is limited
+to the media library, which can host JSON and WASM. Credit-spending actions
+answer only the player's clicks.
+
+**MP3 playback:** on the full **My Resources** page, filter by **Audio** and
+use **Copy URL**. Assign that full HTTPS URL to `audio.src` or pass it to
+`new Audio(url)`. The sandbox's media policy allows HTTPS playback through
+the browser's audio API. The URL is readable without a sign-in. Call
+`audio.play()` directly from the player's click handler, catch playback
+failure, and use `audio.pause()` for the same control's off state.
 
 **Image sharing and clipboard writes:** the HTTPS host delegates `web-share` and
 `clipboard-write` to card frames (including frontend blocks), not `clipboard-read`.

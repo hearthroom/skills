@@ -424,8 +424,10 @@ text in a tag the page added to the player's line. Platform blocks
   Flags `gimsuy`; `g` is always added. Leading and trailing backticks are stripped.
 - `replace`: any HTML, including `<style>` and `<script>`. `$1`…`$99` are
   capture groups (a missing group stays literal); `$name` reads a key from a
-  first capture shaped `hp::85;;mood::shy`; `{{random:a::b}}` picks one option.
-  `{{user}}` and `{{char}}` expand first.
+  first capture shaped `hp::85;;mood::shy`; `{{random:a::b}}`,
+  `{{random::a::b}}` and `{{random:a,b}}` pick one option without replacement
+  per occurrence (when `::` appears, commas stay literal; `\:` unescapes to
+  `:`). `{{user}}` and `{{char}}` expand first.
 - Chinese characters in `find` match both Traditional and Simplified forms.
 - A rule is rolled back, not partially applied, when its pattern is invalid
   (`bad_regex`), can match the empty string (`empty_match`), its replacement
@@ -844,11 +846,23 @@ prose.
   capabilities throw an `SdkError` with `.code`; asynchronous ones reject.
 - Differences from MMD's page: no platform state variables (`sdk.vars`,
   `vars:change`, `<abc_vars>`; `card render` reports them under
-  `unsupported`); no `message-extra` slot; `user.get()` returns `nickname`;
-  `sdk.text.*` exists; no empty `message:done` before streaming; `send`
-  during generation is `BUSY`; header, composer and panels are the site's
-  standard components drawn inside the shell (`data-chrome="standard"`), so
-  author CSS reaches them and their buttons report to the host.
+  `unsupported`—use `variables.json` and `sdk.state` instead); no
+  `message-extra` slot; `user.get()` returns `nickname`; `sdk.text.*` exists;
+  no empty `message:done` before streaming; `send` during generation is `BUSY`;
+  header, composer and panels are the site's standard components drawn inside
+  the shell (`data-chrome="standard"`), so author CSS reaches them and their
+  buttons report to the host; `http:`/`https:` `<a href>` clicks open a new tab
+  via the host while `window.open()` is blocked (`allow-popups` is absent), and
+  `opening.html` runs in its own `srcdoc` frame that intercepts only `#anchor`
+  links, so use `<button type="button">` for in-card switches and
+  `target="_blank" rel="noopener noreferrer"` on external `https:` links; rule
+  `<style>` tags merge into one stylesheet without individual `id` or
+  `.disabled` toggles (switch skins via root attributes or CSS variables);
+  scripts checking MMD's `?roleId=` or `#/pages/chat/chat` URL fail on
+  `/play/<id>` and `c<id>.<site>/sandbox/`; `[data-chat="root"]` clips overflow,
+  so tall fixed panels need their own height cap (`max-height` or
+  `flex: 1; min-height: 0`) plus `overflow-y: auto` without unconditional
+  `preventDefault()` on `touchmove`.
 - Composer (standard chrome) carries MMD's sandbox names: `[data-chat=
   "shortcut"]`, `.composer-row > .assistant-anchor > [data-chat="assistant"]`
   (the suggestion bulb; a script may hide it and insert its own button in the
@@ -970,7 +984,14 @@ selectors authors used there (`.mes`, `.mes_text`, `.mes.Ai` / `.mes.User`,
 `#msglistview`, `.chat-scope-box`) also exist in the sandbox. The classic page
 has no `sdk`, no `[data-chat]` nodes and no `--chat-*` variables; a card that
 uses them must set `pageMode` to `sandbox`. `<img onerror>` boot scripts work
-on both pages.
+on both pages, while `<script>` in classic runs only from the function bar and
+matched message bodies. Classic adopts `position: fixed` nodes appended to
+`document.body` into its mount container: a timer checking
+`panel.parentNode !== document.body` remounts on every tick and resets
+`scrollTop` to `0`, so check `!panel.isConnected` instead. `mountLayer: "under"`
+(`pageDepth` 1/0/`under` on MMD import, "Lower layer" in the editor) places the
+author mount in a stacking context below the composer, so full-screen overlays
+need `mountLayer: "over"`.
 
 MMD's old chat bubble is `white-space: pre-line`: each newline between HTML
 tags shows as a blank line. Neither page here keeps those newlines. A card
@@ -980,7 +1001,10 @@ drop the negative margins.
 
 Sidebars docked flush to an edge and about 48 px wide or less get room made
 for them automatically; `--lt-dock: left|right|none` on the element overrides
-detection.
+detection. MMD imports append an enabled `hearthroom-mmd-dock-off` rule setting
+`--lt-dock: none` when under 1,000 rules; disable or remove that rule when the
+card has real edge-docked buttons, and scope CSS resets instead of writing
+`* { padding: 0 }`.
 
 ## HTML in openings and replies
 
@@ -1160,14 +1184,17 @@ hearthroom models | tags --preset [--lang <loc>] | tags --zone zh | search | med
   card), `play --greeting N` and `card check --replay`; 0.5.1 fixed all
   three. A card created with 0.5.0 whose `tokenBudget` counts are 0 needs a
   push with `--force`.
-- An MMD rules file marked `chatVersion: 1` imports as `pageMode: sandbox`;
-  trial cards keep `pageMode` and `cardFormat`. Its `pageDepth` 1/0/under
-  becomes `mountLayer: under`, otherwise `over`; `statusbar` becomes
-  `mountTrigger`; `beginning` becomes the opening. The six-key file's
-  `personality` is not read (the persona comes from the separate text file),
-  and the regex scripts' SillyTavern-only fields (`trimStrings`,
-  `markdownOnly`, `promptOnly`, `runOnEdit`, `substituteRegex`, depth limits)
-  are dropped without a note.
+- An MMD rules file marked `chatVersion: 1` imports as `pageMode: sandbox`, and
+  one without it as `classic`; trial cards keep `pageMode` and `cardFormat`.
+  Its `pageDepth` 1/0/under becomes `mountLayer: under`, otherwise `over`;
+  `statusbar` becomes `mountTrigger`; `beginning` becomes the opening. On the
+  website, partial sets merge only supplied parts into the open draft and
+  `personality` in a six-key file is ignored; in the CLI, `personality` fills
+  `definition.md` when no separate text file is given. Both keep `markdownOnly`
+  rules, skip `promptOnly` rules with a note, append `hearthroom-mmd-dock-off`
+  when under 1,000 rules, and drop remaining SillyTavern-only regex fields
+  (`trimStrings`, `runOnEdit`, `substituteRegex`, depth limits; noted in the
+  CLI).
 - A RiliAI (`talkaicc.com`) card, chat-settings or `rili-mod` export imports as
   `pageMode: sandbox` and `openingMode: page`, writes `injectStyles` to
   `card.css` (`cardCssDialect: "rili"`), converts `memorySchema` into `plain`

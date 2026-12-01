@@ -106,6 +106,7 @@ next version.
 | Helper chats but produces no artifact | Generator engine | definition, opening, examples | `hearthroom-generator-architect` |
 | Cast talks over the player | Ensemble structure | definition, opening | `hearthroom-ensemble-director` |
 | Rules rolled back, identifiers unsupported, render pretty but inert | Display rules / presentation | `rules.json`, opening | `hearthroom-render-review`, `hearthroom-presentation-director` |
+| Imported MMD card overlaps, clips under composer, snaps scroll, or drops controls | MMD page differences (`platform-facts.md`, Differences from MMD's page) | `rules.json`, `card.css`, `opening.html` | `hearthroom-render-review`, `hearthroom-card-author` |
 | Panel shows once (on the opening) and never updates | Generation rule missing: the model is never told to write the block | definition, output contract, a constant entry | `hearthroom-sandbox-kit` |
 | Status block or choices vanish by turn 10 | Format floor: the format rule is not in the iron rules and the recency checklist, or the sample shows a rare turn | output contract, recency checklist, `talkExample` | `hearthroom-token-architect` (`prompt-attention-architecture.md`), `hearthroom-talk-example-curator` |
 | UI crowds out the story; the player reads the panel, not the reply | Story/UI balance: overhead over threshold, elements with no job, HUD where an object would do | `rules.json`, output contract | `hearthroom-presentation-director` |

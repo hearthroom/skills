@@ -885,6 +885,11 @@ prose.
 - The page runs in a cross-origin iframe. Browser automation can take
   screenshots and accessibility snapshots of it but cannot script it, and
   device APIs such as viewport segments may report a single segment there.
+- The iframe's `localStorage` and IndexedDB belong to the card (draft, review
+  and every version share them; no other card can read them) and stay in that
+  browser; older-version `localStorage` is copied in once before your script
+  first runs, keys already set win (the platform's own `lt-sandbox-imported`
+  key records it). Keep cross-device state in `sdk.save`.
 - Chinese script converts from the card's `language` (empty or `zh` is stored
   as `zh-Hant`) to the player's interface script, display only; same script,
   no conversion. Stored and sent text stays as written.

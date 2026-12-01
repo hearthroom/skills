@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://sukisuki.ai/guide"><img src="https://img.shields.io/badge/guide-sukisuki.ai-E89064" alt="寫卡指南"></a>
-  <a href="https://discord.gg/C7m85YPHmK"><img src="https://img.shields.io/badge/Discord-join%20the%20community-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
+  <a href="https://discord.gg/sukisuki"><img src="https://img.shields.io/badge/Discord-join%20the%20community-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
   <a href="https://github.com/hearthroom/skills/actions/workflows/validate.yml"><img src="https://github.com/hearthroom/skills/actions/workflows/validate.yml/badge.svg" alt="Validate"></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-FSL--1.1--ALv2-blue" alt="License: FSL-1.1-ALv2"></a>
   <a href="https://github.com/hearthroom/skills/commits/main"><img src="https://img.shields.io/github/last-commit/hearthroom/skills" alt="Last commit"></a>
@@ -264,7 +264,7 @@ node scripts/sync-contract.mjs --check   # 沙盒契約與聊天頁一致
 
 ## 社群
 
-分享卡片、提問和開發討論都在 [Discord](https://discord.gg/C7m85YPHmK)。相關專案：
+分享卡片、提問和開發討論都在 [Discord](https://discord.gg/sukisuki)。相關專案：
 
 - [hearthroom/hearthroom](https://github.com/hearthroom/hearthroom)：社群網站
 - [hearthroom/cli](https://github.com/hearthroom/cli)：`hearthroom` 命令列工具

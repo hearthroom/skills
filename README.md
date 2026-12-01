@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://sukisuki.ai/guide"><img src="https://img.shields.io/badge/guide-sukisuki.ai-E89064" alt="Card authoring guide"></a>
-  <a href="https://discord.gg/C7m85YPHmK"><img src="https://img.shields.io/badge/Discord-join%20the%20community-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
+  <a href="https://discord.gg/sukisuki"><img src="https://img.shields.io/badge/Discord-join%20the%20community-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
   <a href="https://github.com/hearthroom/skills/actions/workflows/validate.yml"><img src="https://github.com/hearthroom/skills/actions/workflows/validate.yml/badge.svg" alt="Validate"></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-FSL--1.1--ALv2-blue" alt="License: FSL-1.1-ALv2"></a>
   <a href="https://github.com/hearthroom/skills/commits/main"><img src="https://img.shields.io/github/last-commit/hearthroom/skills" alt="Last commit"></a>
@@ -314,7 +314,7 @@ push to main and every pull request, and runs them again weekly in case the chat
 
 ## Community
 
-Card sharing, questions and development happen on [Discord](https://discord.gg/C7m85YPHmK).
+Card sharing, questions and development happen on [Discord](https://discord.gg/sukisuki).
 Related projects:
 
 - [hearthroom/hearthroom](https://github.com/hearthroom/hearthroom): the community site

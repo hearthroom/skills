@@ -711,9 +711,11 @@ prose.
   (writes throw `INVALID_ARGS` during an IME composition),
   `sdk.composer.show/hide/visible`, `sdk.message.send(text)` (no argument
   sends the input box; `BUSY` while a reply generates, never queued;
-  confirmation dialog unless called inside the player's own click, declined =
-  `UNAUTHORIZED`; the call must be in the same task as the click, so no
-  `await` before it; there is no before-send hook: a card that tags every player
+  confirmation dialog unless inside the player's own tap (`click`, `pointerup`,
+  non-scroll `touchend`), sandbox and classic alike; signed-in players may stop
+  the prompt for one card (rechecked after a run of automatic sends); declined
+  or stopped = `UNAUTHORIZED`, so do not retry in a loop; the call must be in
+  the same task as the tap, so no `await` before it; there is no before-send hook: a card that tags every player
   line rewrites the input from a capture-phase listener on `[data-chat="send"]`
   and Enter, standard chrome only; suggestion and `[choices]` taps only fill the
   input, but a `page`-mode opening choice is sent without it, and rewrite and

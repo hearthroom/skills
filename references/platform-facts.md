@@ -97,7 +97,7 @@ to read in `--json` output.
 my-card/
   card.json          manifest: name, summary, tags, type, sex, playerName, nickname,
                      language, outputContract, customInstructions, talkExample,
-                     prologue, cardMeta, responseDefaults, tools, coverSensitive, media.portrait,
+                     prologue, cardMeta, responseDefaults, tools, coverSensitive, coverAlternate, media.portrait,
                      media.background, media.backgroundLandscape, media.share,
                      media.folder
   definition.md      the definition
@@ -121,7 +121,8 @@ my-card/
 `type` is one of `companion`, `story`, `game`, `generator`. `playerName` is what
 the card calls the player; placeholder values such as 你 / user / you / player
 are ignored and the player's own name or a language default is used instead.
-`nickname` is what `{{char}}` expands to when it differs from `name`. On owned cards, the optional `card.json` boolean `coverSensitive` controls the author mark. On push, `true` marks a card with a cover, `false` clears the author mark, and omitting the key preserves it. This is a site setting that takes effect on save. A review mark is independent. A marked cover is blurred in card lists until a reader reveals it, and link previews use the default site image.
+`nickname` is what `{{char}}` expands to when it differs from `name`. For an owned card tagged R18G or Hardcore, `card.json` can enable `coverSensitive` (blur) or `coverAlternate`. An omitted setting stays as saved. Removing the qualifying tag turns both off and keeps the image in the draft. Reviewer marks are independent.
+For `media.alternateCover`, use a portrait JPG, PNG or WebP up to 5 MiB without sensitive imagery under `cover-alternate/`. The CLI uploads it privately and `card pull --download` retrieves it. Once approved, rankings, search and home show it with a reveal action where space permits. Link previews use its landscape rendering. Until approval, these listings blur the cover and link previews use the site default.
 
 - Public publication (`card submit`, updating a published card, or restoring `public` visibility) requires at least one platform preset category or play-style tag in `card.json` `tags`; custom free-form tags remain optional and do not count toward this requirement. Draft saves, trial cards, `private` cards, and `unlisted` link sharing do not require a preset tag. Run `hearthroom tags --preset --lang <language>` (or `GET /v1/tags/catalog` on the community site) and add a preset tag's display name from `names`—preferring the card's `language`, not the URL `key`—before pushing and submitting. Submitting also stores a compressed review copy of the card. It must stay under 1.5 MB (`card_too_large_for_review`). The opening HTML is stored separately and does not count toward that limit.
 

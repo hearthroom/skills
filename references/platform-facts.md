@@ -481,12 +481,10 @@ text in a tag the page added to the player's line. Platform blocks
   take precedence; no automatic Fengyue selector mapping is added here.
 - Preserve `cssDialect` and `cardCssDialect`; the latter overrides auto-mapping.
   New Fengyue imports use `card.css` with hidden `fengyue-v2` source-platform base styles; RiliAI imports use `card.css` with hidden `rili`; legacy hints keep their rendering. Reimport older Fengyue cards for latest compatibility; authors never select or edit hints.
-- Host-rendered inline asides use `.lt-inline-aside` and role modifiers
-  `.lt-inline-aside--ai` / `.lt-inline-aside--user`, including host message views
-  sent to the sandbox (not its own Markdown fallback). Ordinary unlayered CSS
-  can override their colour, italic and weight without `!important`; or set
-  `--lt-canvas-aside-ai-color` / `--lt-canvas-aside-user-color` on the message
-  container or aside. Defaults stay AI `#C4B4A3`, player `#665b65`, italic, 400.
+- The platform does not decorate asides: `()`, `（）`, `*`, `$` and `_` show as
+  written (Markdown `*x*` still italicises). Quoted dialogue is wrapped in
+  `<font color="#DC8333">`. To style asides, wrap them with a display rule and
+  style that element in card CSS.
 
 On the sandbox page the result then passes a sanitizer before display. There
 are two render paths: on the play page the host computes each reply's HTML

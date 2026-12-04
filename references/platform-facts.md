@@ -197,7 +197,7 @@ when it equals the portrait.
 `media.portrait`, `media.background`, `media.backgroundLandscape` and `media.share` use card-bound storage; avatar aliases the portrait/background slot, with explicit background taking precedence.
 Push first obtains a private card/trial identity. Uploads use immutable keys: equal filenames cannot overwrite another card. New card images are outside personal-library controls and quota; ownership and card review still apply.
 An owned library or other-card image is copied independently. Download new external images locally before upload; existing external URLs may remain unchanged or be cleared.
-Use `hearthroom media upload <file>` without `--role` for reusable art and URLs embedded in card text, Lorebook entries, CSS, or opening pages. These files go into the personal media library.
+Use `hearthroom media upload <file>` without `--role` for reusable art and URLs embedded in display rules (regex), card text, Lorebook entries, CSS, or opening pages. These files go into the personal media library.
 Reserve `hearthroom media upload --role <role-id> <image>` for card-only portrait/background, landscape background, or share images. The upload does not attach the image. On providers that clean up unattached card images, save it in one of those fields within 24 hours of upload completion. Saved card-image references and retained versions keep their bytes.
 Legacy library-backed card images still occupy quota until separately authorized migration. Their references block overwrite and moves even with confirmation; upload replacements through the card workflow, never delete/move old files as a migration shortcut.
 

@@ -35,7 +35,7 @@
 - `play.sukisuki.ai`、`play.hearthroom.club`、`play.sukisuki.chat`、`play.sukisuki.pro` 提供角色卡 App，不會轉至主站。
 - `cli.hearthroom.club`、`cli.sukisuki.ai`、`cli.sukisuki.chat`、`cli.sukisuki.pro` 直接提供 CLI 文件，不會轉至社群主站。
 - 四個社群根網域的 `downloads` 子網域提供 App 下載，`playground` 提供遊樂場，`c<card-id>` 提供隔離的角色卡沙盒；不會轉至主站。沙盒內容由角色卡作者編寫。
-- `api.harperharbor.com` 是連接服務的 API，`console.harperharbor.com` 是帳號與帳務主控台，`assets.harperharbor.com` 提供媒體；均不會轉至社群主站。
+- `api.arkolink.com` 提供 Arkolink API，`console.arkolink.com` 管理帳號與帳務。CLI 既有憑證沿用原本的 API 網域，媒體仍由 `assets.harperharbor.com` 提供。
 
 ## 這是什麼
 

@@ -1,0 +1,321 @@
+{
+  "skills": {
+    "using-hearthroom": {
+      "batch": 0
+    },
+    "hearthroom-cli-operator": {
+      "batch": 0
+    },
+    "hearthroom-presentation-director": {
+      "batch": 0
+    },
+    "hearthroom-render-review": {
+      "batch": 0
+    },
+    "hearthroom-card-author": {
+      "batch": "A"
+    },
+    "hearthroom-card-blueprint": {
+      "batch": "A"
+    },
+    "hearthroom-field-finalizer": {
+      "batch": "A"
+    },
+    "hearthroom-creation-conductor": {
+      "batch": "A"
+    },
+    "hearthroom-detail-engineer": {
+      "batch": "A"
+    },
+    "hearthroom-token-architect": {
+      "batch": "A"
+    },
+    "hearthroom-premise-workshop": {
+      "batch": "B"
+    },
+    "hearthroom-character-core": {
+      "batch": "B"
+    },
+    "hearthroom-relationship-architect": {
+      "batch": "B"
+    },
+    "hearthroom-world-engineer": {
+      "batch": "B"
+    },
+    "hearthroom-tension-weaver": {
+      "batch": "B"
+    },
+    "hearthroom-archetype-director": {
+      "batch": "B"
+    },
+    "hearthroom-opening-director": {
+      "batch": "C"
+    },
+    "hearthroom-voice-director": {
+      "batch": "C"
+    },
+    "hearthroom-talk-example-curator": {
+      "batch": "C"
+    },
+    "hearthroom-state-economist": {
+      "batch": "C"
+    },
+    "hearthroom-language-stylist": {
+      "batch": "C"
+    },
+    "hearthroom-agency-designer": {
+      "batch": "C"
+    },
+    "hearthroom-longplay-architect": {
+      "batch": "C"
+    },
+    "hearthroom-play-engineer": {
+      "batch": "D"
+    },
+    "hearthroom-scenario-architect": {
+      "batch": "D"
+    },
+    "hearthroom-daily-life-architect": {
+      "batch": "D"
+    },
+    "hearthroom-generator-architect": {
+      "batch": "D"
+    },
+    "hearthroom-ensemble-director": {
+      "batch": "D"
+    },
+    "hearthroom-series-architect": {
+      "batch": "D"
+    },
+    "hearthroom-material-distiller": {
+      "batch": "E"
+    },
+    "hearthroom-originality-adapter": {
+      "batch": "E"
+    },
+    "hearthroom-sample-calibrator": {
+      "batch": "E"
+    },
+    "hearthroom-profile-packager": {
+      "batch": "E"
+    },
+    "hearthroom-visual-identity-director": {
+      "batch": "E"
+    },
+    "hearthroom-boundary-designer": {
+      "batch": "E"
+    },
+    "hearthroom-instruction-guardrail": {
+      "batch": "E"
+    },
+    "hearthroom-quality-auditor": {
+      "batch": "F"
+    },
+    "hearthroom-card-doctor": {
+      "batch": "F"
+    },
+    "hearthroom-iteration-director": {
+      "batch": "F"
+    },
+    "hearthroom-collaboration-director": {
+      "batch": "F"
+    },
+    "hearthroom-chat-simulation": {
+      "batch": "F"
+    },
+    "hearthroom-publish-readiness": {
+      "batch": "F"
+    },
+    "hearthroom-sandbox-kit": {
+      "batch": "G"
+    }
+  },
+  "references": {
+    "preset-authoring.md": {
+      "batch": 0
+    },
+    "platform-facts.md": {
+      "batch": 0
+    },
+    "cli-workflow.md": {
+      "batch": 0
+    },
+    "presentation-design.md": {
+      "batch": 0
+    },
+    "card-authoring-templates.md": {
+      "batch": "A"
+    },
+    "role-card-writing-framework.md": {
+      "batch": "A"
+    },
+    "field-finalization.md": {
+      "batch": "A"
+    },
+    "creation-workflow.md": {
+      "batch": "A"
+    },
+    "role-detail-engine.md": {
+      "batch": "A"
+    },
+    "token-economy.md": {
+      "batch": "A"
+    },
+    "prompt-attention-architecture.md": {
+      "batch": "A"
+    },
+    "premise-workshop.md": {
+      "batch": "B"
+    },
+    "character-core-design.md": {
+      "batch": "B"
+    },
+    "relationship-engine.md": {
+      "batch": "B"
+    },
+    "world-engine-design.md": {
+      "batch": "B"
+    },
+    "tension-triangle.md": {
+      "batch": "B"
+    },
+    "archetype-contracts.md": {
+      "batch": "B"
+    },
+    "opening-design.md": {
+      "batch": "C"
+    },
+    "voice-calibration.md": {
+      "batch": "C"
+    },
+    "talk-example-design.md": {
+      "batch": "C"
+    },
+    "state-economy-design.md": {
+      "batch": "C"
+    },
+    "language-style.md": {
+      "batch": "C"
+    },
+    "prose-texture.md": {
+      "batch": "C"
+    },
+    "agency-design.md": {
+      "batch": "C"
+    },
+    "longplay-design.md": {
+      "batch": "C"
+    },
+    "play-engine-design.md": {
+      "batch": "D"
+    },
+    "system-intake-card-design.md": {
+      "batch": "D"
+    },
+    "scenario-design.md": {
+      "batch": "D"
+    },
+    "daily-life-design.md": {
+      "batch": "D"
+    },
+    "generator-design.md": {
+      "batch": "D"
+    },
+    "ensemble-card-design.md": {
+      "batch": "D"
+    },
+    "card-series-design.md": {
+      "batch": "D"
+    },
+    "material-distillation.md": {
+      "batch": "E"
+    },
+    "originality-adaptation.md": {
+      "batch": "E"
+    },
+    "sample-driven-calibration.md": {
+      "batch": "E"
+    },
+    "profile-packaging.md": {
+      "batch": "E"
+    },
+    "visual-identity.md": {
+      "batch": "E"
+    },
+    "boundary-design.md": {
+      "batch": "E"
+    },
+    "cost-and-boundaries.md": {
+      "batch": "E"
+    },
+    "instruction-guardrails.md": {
+      "batch": "E"
+    },
+    "quality-rubric.md": {
+      "batch": "F"
+    },
+    "quality-scorecard.md": {
+      "batch": "F"
+    },
+    "card-diagnosis.md": {
+      "batch": "F"
+    },
+    "iteration-loop.md": {
+      "batch": "F"
+    },
+    "author-collaboration.md": {
+      "batch": "F"
+    },
+    "playtest-loop.md": {
+      "batch": "F"
+    },
+    "sandbox-kit.md": {
+      "batch": "G"
+    },
+    "full-page-layouts.md": {
+      "batch": "G"
+    },
+    "writing-skills.md": {
+      "batch": "H"
+    },
+    "generated-music.md": {
+      "batch": "H"
+    },
+    "chinese-ai-isms.md": {
+      "batch": "C"
+    }
+  },
+  "examples": {
+    "sample-card-packets.md": {
+      "batch": "E"
+    },
+    "synthetic-card-briefs.md": {
+      "batch": "E"
+    }
+  },
+  "assets": {
+    "sandbox-kit": {
+      "batch": "G"
+    },
+    "probe-card": {
+      "batch": "G"
+    }
+  },
+  "scripts": {
+    "check-card.mjs": {
+      "batch": "G"
+    },
+    "sandbox-contract.json": {
+      "batch": "G"
+    },
+    "sync-contract.mjs": {
+      "batch": "G"
+    },
+    "line-budget.json": {
+      "batch": "H"
+    },
+    "script-context.mjs": {
+      "batch": "G"
+    }
+  }
+}

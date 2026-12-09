@@ -1,0 +1,40 @@
+{
+  "$comment": "Input for build.mjs. Copy next to a card folder as kit.config.json, edit, then: node <toolkit>/assets/sandbox-kit/build.mjs --config kit.config.json --card <dir>. Keys starting with $ are ignored.",
+  "uiRole": "assist",
+  "language": "en",
+  "$language": "The language --emit-contract writes its framing sentences and sample values in: en or zh-Hant. On a non-English card give every field an example in that language; a field without one gets a generic sample the model may copy.",
+  "block": "status",
+  "preset": "quiet-reading",
+  "overrides": {
+    "$comment": "Design-time overrides of preset tokens, per side. Keep both sides in step.",
+    "dark": {},
+    "light": {}
+  },
+  "retheme": true,
+  "schema": {
+    "title": "",
+    "strict": false,
+    "fields": [
+      { "section": "Body", "key": "hp", "label": "HP", "type": "bar", "tone": "hp" },
+      { "key": "stamina", "label": "Stamina", "type": "bar", "tone": "sp" },
+      { "section": "Scene", "key": "location", "label": "Where", "type": "path" },
+      { "key": "time", "label": "When" },
+      { "key": "mood", "label": "Mood", "values": ["calm", "wary", "amused", "angry"], "rule": "one word; changes only when the scene gives a reason" },
+      { "key": "danger", "label": "Danger", "type": "bar", "tone": "bad", "volatile": true },
+      { "section": "People", "key": "trust", "label": "Trust", "type": "entities" },
+      { "key": "tags", "label": "Tags", "type": "tags" },
+      { "key": "secret", "hidden": true }
+    ]
+  },
+  "modes": {
+    "status": true,
+    "pinned": [],
+    "dock": { "side": "right", "icon": "☰", "label": "Menu", "settings": true },
+    "choices": "draft"
+  },
+  "extra": {
+    "$comment": "Card-specific CSS and JS appended after the kit. The JS can use window.HR.",
+    "css": "",
+    "js": ""
+  }
+}

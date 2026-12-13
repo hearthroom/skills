@@ -183,6 +183,33 @@ Both expand to empty text when the language is missing or unsupported. Place
 them after `chatHistory`. An earlier entry still expands and stays in place with
 warning `preferred_reply_language_before_history`.
 
+## Conditional prompt entries
+
+Add `suki_when` to an enabled authored entry in `prompts[]`. Any value in an
+array can match. Every supplied field must match, including existing turn,
+history, and model predicates. Omit a field for any value. An empty array
+matches nothing.
+
+| Field | Accepted values |
+| --- | --- |
+| `agencies` | `coauthor`, `protect` |
+| `perspectives` | `card`, `first_user`, `second_user`, `third_limited`, `third_omniscient` |
+| `lengths` | `auto`, `recommended`, `target` |
+| `paces` | `natural`, `linger`, `advance` |
+| `styles` | `default`, `guided`, `card`, `custom` |
+
+`{"paces":["linger","natural"],"min_length_target":400,"max_length_target":800}`
+matches either pace with a target of 400–800. Bounds are inclusive integers
+and require `target`. Saved `brief`, `balanced`, and `detailed` match targets
+of 300, 800, and 1500. Use the values in the table for other legacy settings
+as well. See the [CLI preset guide](https://github.com/hearthroom/cli/blob/main/docs/presets.md) for
+legacy mappings and examples.
+
+Place these entries after `chatHistory`. Earlier placement can reduce cache
+reuse when preferences change and produces a warning in check and import.
+Use all five response slots for full player control on a bound custom preset.
+Side contexts match the platform defaults.
+
 ## CLI editing
 
 Use a CLI whose `hearthroom preset --help` lists the commands below. If the group is unavailable, use the web editor.

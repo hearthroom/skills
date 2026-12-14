@@ -106,9 +106,9 @@ model forgets the line.
 
 The model owns a value if it is in the block or in card variables; a script
 owns it if it lives in `sdk.save` (badges, unlocks across conversations,
-preferences) or in a game core; never both,
-because the model's copy rewinds with the conversation and the script's does
-not. A narrated number and a stored number drift apart on the first rewind.
+preferences); never both, because the model's copy rewinds with the
+conversation and the script's does not. A game core's state follows rewinds
+(`game-cards.md`), so keep the model's copy of it out of the block as well.
 
 ## Agency safety
 

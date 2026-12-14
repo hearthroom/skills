@@ -47,7 +47,8 @@ for text that changes nothing.
 
 Paid steps are planned, shown and confirmed by the player before anything is
 spent: show the estimate and the cap from `turn.plan`, then `turn.run` with
-that cap. A main-chat step has no estimate, so show the cap alone. An unknown
+that cap. Main-chat steps add nothing to the plan, so a turn of only main-chat
+steps needs a cap the card sets and shows itself. An unknown
 charge is unknown, not zero. The game core's agent guide has the exact events
 for each outcome; draw them in the game's own screen, in the card's language.
 

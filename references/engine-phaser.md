@@ -31,8 +31,8 @@ GitHub hosting, and anonymous cross-origin loading keeps the canvas usable.
   audio, JSON and atlases with XHR, which is proxied under GitHub hosting, so an
   atlas description must not point at its image by a relative path; load the
   image by its own key.
-- Lay the HUD out from the space the card measures, not fixed pixels: on a
-  390-pixel-wide phone a fixed HUD row covered the first row of the board.
+- Lay the HUD out from the space the stage gives, not fixed pixels, so it
+  does not cover the board on a narrow phone.
 - Keep cosmetic motion out of the game state, and keep the core's command log
   free of frame-by-frame input: dispatch the decision, not every pointer move.
 

@@ -128,6 +128,9 @@
     },
     "hearthroom-sandbox-kit": {
       "batch": "G"
+    },
+    "hearthroom-game-builder": {
+      "batch": "D"
     }
   },
   "references": {
@@ -283,6 +286,15 @@
     },
     "chinese-ai-isms.md": {
       "batch": "C"
+    },
+    "game-cards.md": {
+      "batch": "D"
+    },
+    "engine-phaser.md": {
+      "batch": "D"
+    },
+    "engine-three.md": {
+      "batch": "D"
     }
   },
   "examples": {

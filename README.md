@@ -43,7 +43,7 @@ These exact hosts belong to the same Hearthroom community and its connected serv
 a folder of plain files, and the [`hearthroom` CLI](https://cli.hearthroom.club) pushes that
 folder to a private trial card, validates it, renders it and plays it from the terminal.
 
-The CLI moves the files. These skills decide what goes in them. There are 43 skills and 51
+The CLI moves the files. These skills decide what goes in them. There are 44 skills and 54
 shared guides. They cover premise, character, relationships, world and Lorebook, openings,
 voice, state, presentation, diagnosis and iteration, and each one ends in a check the agent
 can run. Claude Code, Codex, Cursor and any agent that can read files and run a shell can use them.
@@ -219,6 +219,7 @@ so a new session can pick up where the last one stopped.
 | Skill | Use it for |
 |---|---|
 | `hearthroom-play-engineer` | RPGs, survival games, simulators: stats, resources, quests, turn protocols. |
+| `hearthroom-game-builder` | Game cards whose rules run in code: game core, Phaser or Three.js, components, asset hosting. |
 | `hearthroom-scenario-architect` | Mysteries and dramas: stakes, branches, clues and reveals. |
 | `hearthroom-daily-life-architect` | Quiet companion and slice-of-life cards that should not be flat. |
 | `hearthroom-generator-architect` | Cards that must produce a usable artifact, not advice. |
@@ -262,7 +263,7 @@ so a new session can pick up where the last one stopped.
 ### Repository layout
 
 ```text
-skills/        43 skills, one SKILL.md each, entered through using-hearthroom
+skills/        44 skills, one SKILL.md each, entered through using-hearthroom
 references/    shared guides; platform-facts.md indexes the platform contracts,
                writing-skills.md is the standard for changing any of them
 assets/

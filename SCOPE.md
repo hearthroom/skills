@@ -21,10 +21,15 @@ Size does not matter: a one-line fix and a rewrite face the same bar.
 
 ## New skills
 
-There are 43 skills, which is already a lot to route between. A new one is
+There are 44 skills, which is already a lot to route between. A new one is
 taken only when the work cannot be done by combining the existing skills;
 the pull request says which ones were tried and where they fell short. Most
 proposals are better as a sentence in the skill that owns the topic.
+
+Game cards are in scope: cards whose rules run in code, built from components
+with `hearthroom game` and `hearthroom component`. A component's interface
+belongs in that component's own agent guide; this toolkit covers how to put a
+game card together and keeps only the platform facts about it.
 
 ## Already decided
 

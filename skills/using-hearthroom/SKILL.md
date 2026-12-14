@@ -71,6 +71,7 @@ those. Work on trial cards or cards the author has authorized you to edit. New o
 | Which state to track, show, hide or drop; status panels | `hearthroom-state-economist` |
 | Multi-session play, dead third turns, repetitive loops, progression | `hearthroom-longplay-architect` |
 | RPG, survival, simulator, stats, resources, turn protocol | `hearthroom-play-engineer` |
+| A game whose rules run in code: game core, Phaser, Three.js, components, asset hosting, game genres | `hearthroom-game-builder` |
 | Mystery, investigation, event, trial, betrayal, clue and reveal pacing | `hearthroom-scenario-architect` |
 | Slice of life, roommate, cafe, school, quiet routine | `hearthroom-daily-life-architect` |
 | Generator, helper, creator-assistant, artifact output | `hearthroom-generator-architect` |

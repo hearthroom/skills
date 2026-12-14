@@ -57,7 +57,9 @@ the opening is playable before it explains; tokens favour rules over lore.
 Continue with `hearthroom-card-author` when coherent,
 `hearthroom-opening-director` when the first screen still reads like a
 manual, `hearthroom-sandbox-kit` to build the panel, or
-`hearthroom-chat-simulation` after push.
+`hearthroom-chat-simulation` after push. When the rules must hold
+exactly (a board, a hand, a score that survives rewinds), build it as a game
+card with `hearthroom-game-builder`.
 
 ## Do not
 

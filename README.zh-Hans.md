@@ -41,7 +41,7 @@
 
 [绮梦社](https://sukisuki.ai)（Hearthroom）是一个开放的 AI 角色卡社区。一张卡就是一个装着纯文本文件的文件夹，[`hearthroom` 命令行工具](https://cli.hearthroom.club)可以在终端里把文件夹推成私人试玩卡，再检查、渲染、试玩。
 
-CLI 负责搬文件，文件里写什么由这套技能决定。这里有 43 个技能和 51 份共享指南，覆盖前提、人物、关系、世界和世界书、开场白、声线、状态、界面、诊断与迭代，每一项最后都落到一个助手能自己跑的检查上。Claude Code、Codex、Cursor，以及任何能读文件、能执行命令的助手都能用。
+CLI 负责搬文件，文件里写什么由这套技能决定。这里有 44 个技能和 54 份共享指南，覆盖前提、人物、关系、世界和世界书、开场白、声线、状态、界面、诊断与迭代，每一项最后都落到一个助手能自己跑的检查上。Claude Code、Codex、Cursor，以及任何能读文件、能执行命令的助手都能用。
 
 你只要说想要什么样的卡。助手只问会改变结果的问题，然后写出文件夹，按玩家真正接触它的方式测一遍，并把自己做了哪些决定、为什么这样决定记下来。
 
@@ -183,6 +183,7 @@ SillyTavern 的 PNG、JSON、CHARX 和魅魔岛三件套都能直接导入。怎
 | 技能 | 用于 |
 |---|---|
 | `hearthroom-play-engineer` | RPG、生存、模拟器：数值、资源、任务和回合规则。 |
+| `hearthroom-game-builder` | 规则由程序执行的游戏卡：游戏核心、Phaser 或 Three.js、组件、素材托管。 |
 | `hearthroom-scenario-architect` | 悬疑和剧情卡：代价、分支、线索和揭晓的节奏。 |
 | `hearthroom-daily-life-architect` | 安静的陪伴卡和日常卡，不让它变得平淡。 |
 | `hearthroom-generator-architect` | 要交出能用的成品，而不是只给建议的卡。 |
@@ -226,7 +227,7 @@ SillyTavern 的 PNG、JSON、CHARX 和魅魔岛三件套都能直接导入。怎
 ### 仓库结构
 
 ```text
-skills/        43 个技能，每个一份 SKILL.md，从 using-hearthroom 进入
+skills/        44 个技能，每个一份 SKILL.md，从 using-hearthroom 进入
 references/    共享指南；platform-facts.md 是平台契约的入口，
                writing-skills.md 是修改任何一份的标准
 assets/

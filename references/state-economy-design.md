@@ -6,13 +6,15 @@ omitted. State economy is a writing decision, not a validation gate.
 
 ## How state exists on Hearthroom
 
-The platform keeps no state schema for the model. State is text the character
-writes in its replies under a contract the card gives it, drawn on screen by a
-display rule in `rules.json` and the sandbox kit; the model never sees the
-drawn result. A script may keep its own values in `sdk.save` (see "One owner
-per value"). "Hidden" state is a line the model writes and a rule removes;
-because the model must reproduce every field on every update, keep the block
-compact and its shape stable.
+State lives in one of three places. Card variables (`variables.json`, see
+"Card variables" in `platform-facts.md`) hold values with fixed keys and types
+that the model updates each turn. A status block is text the character writes
+in its replies under a contract the card gives it, drawn on screen by a display
+rule in `rules.json` and the sandbox kit; the model never sees the drawn
+result. A script keeps its own values in `sdk.save`, and a game card's game
+core holds the authoritative game state (`game-cards.md`). "Hidden" state is a
+line the model writes and a rule removes; because the model must reproduce
+every field on every update, keep the block compact and its shape stable.
 
 State tokens are taken from the story: every field costs characters in every
 reply that could have been prose. The status overhead ratio (characters of the
@@ -102,8 +104,9 @@ model forgets the line.
 
 ## One owner per value
 
-The model owns a value if it is in the block; a script owns it if it lives in
-`sdk.save` (badges, unlocks across conversations, preferences); never both,
+The model owns a value if it is in the block or in card variables; a script
+owns it if it lives in `sdk.save` (badges, unlocks across conversations,
+preferences) or in a game core; never both,
 because the model's copy rewinds with the conversation and the script's does
 not. A narrated number and a stored number drift apart on the first rewind.
 

@@ -1,0 +1,102 @@
+# Game cards
+
+This reference owns game cards: cards whose rules run in code, with a game core
+holding the state and the model taking part through commands. A text RPG the
+model runs alone in its replies belongs to `play-engine-design.md` instead.
+Numbers and platform behaviour are under "Game cards" in `platform-facts.md`;
+the commands are in `https://cli.hearthroom.club/guides/games/`.
+
+## When code should own the game
+
+Choose a game card when the player needs rules that hold exactly: a board, a
+map, cards in a hand, a timer, a score that must not drift on rewind. The model
+cannot keep those straight across a long conversation, and a rewind or a
+regenerated reply would change them. If the fun is in the prose and a few
+numbers, a play-engine card with card variables is lighter and costs nothing
+extra per turn.
+
+The reviewer confirms the game label only when moves change the situation, the
+available actions or the ending. A card that only draws its prose in a nicer
+frame is not a game card, however much code it has.
+
+## Who owns what
+
+- The game core owns the state. It is plain JSON, changed only by commands
+  through `game.dispatch`; the screen reads `game.state` and events.
+- A player's tap and a model's move are the same command, checked against the
+  same schema. The model proposes through a card tool whose schema is the
+  command's schema; a proposal that fails validation is repaired or replaced by
+  the command's rule-based fallback, never applied as is.
+- Commands are deterministic: no clock, no `Math.random`, only `ctx.rng`. The
+  same seed and command log must give the same state, which is what replay,
+  restore and `hearthroom game test` rely on.
+- Keep values the model must not see out of command arguments: the replay record
+  travels in every context call's `vars`, which the model reads and pays for.
+
+## Where the model sits
+
+A context step is the default for model moves: it has a quote, an idempotency
+key and a result the core can reconcile after a dropped connection. A main-chat
+step puts the move in the visible conversation but has no quote and no key, so
+the core can only confirm it afterwards and never resends it on its own. A
+main-chat step with a card tool is refused while the player's Agent mode is on,
+and always on a world card; give a world card context steps only. `narrate` is
+for text that changes nothing.
+
+## Cost
+
+Paid steps are planned, shown and confirmed by the player before anything is
+spent: show the estimate and the cap from `turn.plan`, then `turn.run` with
+that cap. A main-chat step has no estimate, so show the cap alone. An unknown
+charge is unknown, not zero. The game core's agent guide has the exact events
+for each outcome; draw them in the game's own screen, in the card's language.
+
+## Saves and restoring
+
+The game core uses most of the card's `sdk.save` keys, so keep the author's own
+saved values small. A restore uses a snapshot whose conversation position still
+matches, then a replay from context history, and otherwise reports that no save
+was found; then ask the player whether to start over rather than guessing.
+After a conversation switch the stage has been closed and the adapter unmounted,
+so the launch rule needs a way back into the game that reopens the stage and
+mounts again from the restored state.
+
+## The screen
+
+`dom` suits boards, cards and menus; `engine-phaser.md` covers 2D scenes and
+`engine-three.md` 3D. Build the scene from `game.state` and redraw it whole on
+`rebuild`; turn input into commands. Test at phone width first: the full stage
+covers the chat page's own controls, so the game's HUD carries every control
+the player needs. With `cardFormat: "tavern"` a rule's `<style>` is scoped to
+the message layer, so create the game's styles from its script.
+
+## Files, components and hosting
+
+Every asset is reached through its manifest key (`game.assets.url(key)`), never
+a hard-coded address, so the same code works under both hostings. Run
+`hearthroom media manifest` after adding or changing a file. Keep your own code
+outside `assets/components/`: installed components are verified against the
+lock, and edits there fail `component verify` and are lost on `component update`.
+Read each component's agent guide (named in its `component.json`) before using
+its interface.
+
+Choose the hosting with the author. The media library keeps everything with the
+card and counts toward the library's storage. GitHub hosting costs no library
+space, but the repository is public, so the Lorebook, display rules and
+prompts stay out of it, and the game's files disappear with the repository.
+Bundle each script entry into one file under GitHub hosting. Start Web Workers
+from a `blob:` URL under library hosting, and load images used as textures with
+`crossOrigin = "anonymous"`.
+
+## Before review
+
+- `hearthroom game check` is clean and `hearthroom game test` replays a short
+  recorded session to the same hash twice.
+- The game was played on the trial card in a real browser, at phone and desktop
+  width, including a paid step, a reload in the middle of a turn and a
+  conversation switch. Draft, private and public cards load the same way; a
+  difference among them is a bug.
+- `howToPlay` gives the reviewer three lines that reach a move with a visible
+  consequence. `game.tags` names what the game is, most important first; topic
+  tags still apply. Promotion images show play, not the cover again.
+- Spending credits, pushing, submitting and publishing are the author's call.

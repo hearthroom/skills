@@ -1205,6 +1205,87 @@ hearthroom models | tags --preset [--lang <loc>] | tags --zone zh | search | med
   Lorebook non-chat `triggerRange`/`impactRange`/`probability`/weighted entries)
   are listed in the import report.
 
+## Game cards
+
+A game card is a sandbox card whose `card.json` carries a `game` declaration.
+The CLI guides are `https://cli.hearthroom.club/guides/games/` and
+`/guides/sources/`; `hearthroom game init|check|test`, `hearthroom component …`
+and `hearthroom media manifest` are in the manual.
+
+**Declaration.** `game: {engine, howToPlay, tags, promoImages?}`. `engine` is
+`phaser`, `three`, `dom` or `none` and `howToPlay` up to three lines of steps;
+both are for the reviewer and never shown to players. `tags` is 1–20 distinct
+Steam tag IDs (Steam's `tagid`) from the catalog the CLI pins, in the author's
+order; required. `promoImages` is 1–8 card-relative PNG, JPEG or WebP files,
+2 MiB each (16:9, long side ≥ 1280 px recommended), uploaded to the media
+library under either hosting and reviewed with the card. Public cards still
+need a platform preset tag in `tags`. Push refuses a `game` declaration unless
+the page mode is `sandbox` and the card has at least one of: a locked
+component, a card tool, a context, card variables.
+
+**Game label and board.** A reviewer plays the `howToPlay` steps and confirms
+the label only when moves change the situation, the available actions or the
+ending. The label is separate from card approval and bound to the reviewed
+version; a new version waits for its own confirmation while the public version
+keeps its label. Confirmed cards appear on the Games board (same heat and
+ranking as the main board, no prizes) and show their promotion images on the
+card page. Players who have played a card vote on up to 5 genres; the card page
+shows the author's genres and any with 3 or more voters, top 5 first. Sexual
+Content, Nudity and Hentai are hidden while adult content is off.
+
+**Components.** `hearthroom.lock.json` at the card root records each
+component's id, version, source repository, commit, manifest SHA-256, folder
+(`assets/components/<source>/<name>@<version>`) and file hashes; `component
+add` writes it after verifying every file. Components are copied in at build
+time and run with the card's own script permissions; nothing loads from a
+source during play. `official/…` and `community/…` ids resolve through the
+platform catalog; any other source name resolves only through the signed-in
+account's source list (up to 20; `official`, `community` and `gh` are
+reserved) and its Git tag `<name>@<version>`. A component's entry file is at
+most 2 MiB, its files 20 MiB in all, its cover and up to 4 screenshots 512 KiB
+each. Source and component `README.md` (and `README.<language>.md`) are shown
+up to 64 KiB; the source index `hearthroom-index.json` is at most 512 KiB.
+
+**Launching.** Display rules turn relative media sources into `data:,` and take
+only `https:` for an external `<script src>`, so a game starts from an inline
+`<script type="module">` rule that resolves asset-manifest paths against
+`location.origin` and `import()`s them; `game init` writes that rule.
+`assets/manifest.json` (from `hearthroom media manifest`) lists every asset's
+path, size and SHA-256; push writes the hosted URL of each entry into the
+launch rule.
+
+**Library hosting** (`hosting: {"assets": "library"}`, the default). Library
+files answer the card's sandbox origin with `Access-Control-Allow-Origin: *`,
+so `fetch` (JSON, WASM), `import()` and WebGL textures loaded with
+`crossOrigin = "anonymous"` work. `new Worker(libraryUrl)` does not: workers
+may start only from the page's own origin or `blob:`; start a blob worker and
+`importScripts`, `import()` or `fetch` the library file inside it. Card
+avatar and background URLs do not answer the card's origin and cannot be
+fetched or used as textures.
+
+**GitHub hosting** (`hosting: {"assets": "github", "github": {"repo",
+"ref", "root"}}`). Push pins `ref` to a commit, checks each manifest entry's
+size and SHA-256 there and has each file signed; nothing is uploaded and the
+platform keeps no copy. Files are served at `<card sandbox
+origin>/gh/<owner>/<repo>/<commit>/<path>?h=…&n=…&s=…`. Images and audio
+requested by elements may be redirected to GitHub where the player's region
+allows; `fetch`/XHR, scripts, workers, styles and fonts are always proxied
+(`&relay=1` forces the proxy). `fetch` straight to GitHub is blocked by the
+sandbox. JavaScript entries must be single bundled files: relative imports and
+relative references inside files (atlases, `url()`) do not resolve. Public
+repositories and Git-tracked files only, up to 100 MiB each, the media
+library's formats; no LFS, release attachments or private repositories. Errors
+are JSON `{"error": {"code", "retryAfter"?}}` with `X-HR-Relay-Error`:
+`bad_request` 400, `not_registered` 403, `blocked` 451, `type_not_allowed` 415,
+`hash_mismatch` 409, `source_missing` 404, `source_rate_limited` 503,
+`too_large` 413, `source_unavailable` 502.
+
+**The official game core** (`official/game-core`) keeps its saves in
+`sdk.save` keys `hg-meta`, `hg-pending` and `hg-0`…`hg-5` (one snapshot up to
+three 64 KiB chunks), leaving 2 of the card's 10 keys to the author, and
+carries an 8 KiB replay record in each context call's `vars`, which the model
+reads and which counts as input.
+
 ## Publishing
 
 ### Community visibility

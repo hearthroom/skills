@@ -1207,7 +1207,8 @@ hearthroom models | tags --preset [--lang <loc>] | tags --zone zh | search | med
 
 ## Game cards
 
-A game card is a sandbox card whose `card.json` carries a `game` declaration.
+A game card is any card, classic or sandbox, whose `card.json` carries a `game`
+declaration.
 The CLI guides are `https://cli.hearthroom.club/guides/games/` and
 `/guides/sources/`; `hearthroom game init|check|test`, `hearthroom component …`
 and `hearthroom media manifest` are in the manual.
@@ -1219,13 +1220,15 @@ Steam tag IDs (Steam's `tagid`) from the catalog the CLI pins, in the author's
 order; required. `promoImages` is 1–8 card-relative PNG, JPEG or WebP files,
 2 MiB each (16:9, long side ≥ 1280 px recommended), uploaded to the media
 library under either hosting and reviewed with the card. Public cards still
-need a platform preset tag in `tags`. Push refuses a `game` declaration unless
-the page mode is `sandbox` and the card has at least one of: a locked
-component, a card tool, a context, card variables.
+need a platform preset tag in `tags`. A classic card is checked only for the
+declaration, genres and promotion images; no component, card tool, context or
+variable is required. Omitting `promoImages` keeps the saved images;
+`"game": null` withdraws the submission and keeps them, so a later submission
+without `promoImages` reuses them in order and a new list replaces them.
 
-**Game label and board.** A reviewer plays the `howToPlay` steps and confirms
-the label only when moves change the situation, the available actions or the
-ending. The label is separate from card approval and bound to the reviewed
+**Game label and board.** A reviewer plays the `howToPlay` steps and decides
+by ordinary judgment whether the card is a game; no definition or technical
+requirement applies. The label is separate from card approval and bound to the reviewed
 version; a new version waits for its own confirmation while the public version
 keeps its label. Confirmed cards appear on the Games board (same heat and
 ranking as the main board, no prizes) and show their promotion images on the

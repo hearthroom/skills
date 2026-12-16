@@ -15,9 +15,9 @@ regenerated reply would change them. If the fun is in the prose and a few
 numbers, a play-engine card with card variables is lighter and costs nothing
 extra per turn.
 
-The reviewer confirms the game label only when moves change the situation, the
-available actions or the ending. A card that only draws its prose in a nicer
-frame is not a game card, however much code it has.
+Any card, classic or sandbox, can be submitted as a game, and the reviewer
+decides by ordinary judgment whether it is one; there is no written definition
+to design against. This reference covers the sandbox card whose rules run in code.
 
 ## Who owns what
 

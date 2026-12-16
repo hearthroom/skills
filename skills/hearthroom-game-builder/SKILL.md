@@ -33,7 +33,7 @@ agent guide, named in its `component.json`, is the authority on its interface.
    components with `hearthroom component search` and `add`.
 4. Draw the screen from state, with every control in the game's own HUD, and
    the player's confirmation before any paid step.
-5. Fill in the declaration: `howToPlay`, `game.tags`, topic tags, promotion
+5. Fill in the declaration: `engine`, `game.tags`, topic tags, promotion
    images; the character definition and opening still follow
    `hearthroom-card-author` and `hearthroom-opening-director`.
 6. Run `hearthroom media manifest`, `hearthroom game check` and

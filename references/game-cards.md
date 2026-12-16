@@ -97,7 +97,6 @@ from a `blob:` URL under library hosting, and load images used as textures with
   width, including a paid step, a reload in the middle of a turn and a
   conversation switch. Draft, private and public cards load the same way; a
   difference among them is a bug.
-- `howToPlay` gives the reviewer three lines that reach a move with a visible
-  consequence. `game.tags` names what the game is, most important first; topic
-  tags still apply. Promotion images show play, not the cover again.
+- `game.tags` names what the game is, most important first; topic tags still
+  apply. Promotion images show play, not the cover again.
 - Spending credits, pushing, submitting and publishing are the author's call.

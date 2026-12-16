@@ -1213,9 +1213,8 @@ The CLI guides are `https://cli.hearthroom.club/guides/games/` and
 `/guides/sources/`; `hearthroom game init|check|test`, `hearthroom component …`
 and `hearthroom media manifest` are in the manual.
 
-**Declaration.** `game: {engine, howToPlay, tags, promoImages?}`. `engine` is
-`phaser`, `three`, `dom` or `none` and `howToPlay` up to three lines of steps;
-both are for the reviewer and never shown to players. `tags` is 1–20 distinct
+**Declaration.** `game: {engine, tags, promoImages?}`. `engine` is `phaser`,
+`three`, `dom` or `none` and is never shown to players. `tags` is 1–20 distinct
 Steam tag IDs (Steam's `tagid`) from the catalog the CLI pins, in the author's
 order; required. `promoImages` is 1–8 card-relative PNG, JPEG or WebP files,
 2 MiB each (16:9, long side ≥ 1280 px recommended), uploaded to the media
@@ -1226,8 +1225,8 @@ variable is required. Omitting `promoImages` keeps the saved images;
 `"game": null` withdraws the submission and keeps them, so a later submission
 without `promoImages` reuses them in order and a new list replaces them.
 
-**Game label and board.** A reviewer plays the `howToPlay` steps and decides
-by ordinary judgment whether the card is a game; no definition or technical
+**Game label and board.** A reviewer plays the card and decides by ordinary
+judgment whether the card is a game; no definition or technical
 requirement applies. The label is separate from card approval and bound to the reviewed
 version; a new version waits for its own confirmation while the public version
 keeps its label. Confirmed cards appear on the Games board (same heat and

@@ -36,12 +36,12 @@ to design against. This reference covers the sandbox card whose rules run in cod
 ## Where the model sits
 
 A context step is the default for model moves: it has an idempotency key and a
-result the core can reconcile after a dropped connection. A main-chat step puts
-the move in the visible conversation but has no key, so the core can only
-confirm it afterwards and never resends it on its own. A
-main-chat step with a card tool is refused while the player's Agent mode is on,
-and always on a world card; give a world card context steps only. `narrate` is
-for text that changes nothing.
+result the core reconciles after a dropped connection. A main-chat step puts the
+move in the visible chat without a key, so the core only confirms it afterwards
+and never resends it; with a card tool it is refused while Agent mode is on and
+always on a world card (give world cards context steps only). `narrate` is for
+text that changes nothing. Sub-contexts default to `voice: "dialogue"` for
+spoken lines without altering JSON/tool args (`"narrative"` prose, `"none"` raw).
 
 ## Cost
 

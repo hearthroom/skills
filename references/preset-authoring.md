@@ -64,11 +64,16 @@ and select profile `1` in Hearthroom's import preview.
   parameters. Put them in the source as numbers, for example `"top_p": 0.9`.
   The chosen model still has to accept the override. Other sampling fields
   such as `top_k` stay in the source.
-- To create a preset directly in Hearthroom's native editor, start with plain
-  authored text, platform markers using their default roles, and optionally the
-  two sampling fields. Native saves accept the document shape above but use a
-  narrower set of fields and macros. For the `suki_*` fields, marker role
-  overrides and response or tool-reply slots, use the JSON import path.
+- To create a preset directly in Hearthroom's native web editor, start with
+  plain authored text, platform markers using their default roles, `temperature`,
+  `top_p`, `selection.toolReply`, and optionally `suki_tool_reply_toggleable`.
+  Native document saves (`hearthroom.st-preset.v1`, such as through the CLI)
+  also accept `suki_cache_bust`, `suki_cache_bust_toggleable`, and `suki_when`,
+  along with `{{char}}`, `{{user}}`, `{{lastUserMessage}}`, `{{toolReplySlot}}`,
+  `{{preferredReplyLanguage}}`, and `{{preferredReplyLanguageName}}`. For
+  `suki_response_slots`, `suki_tool_reply`, `suki_takeover_last_user_message`,
+  `suki_material_roles`, marker role overrides, and the five response slots,
+  use the JSON import path.
 
 ## Platform-owned material and message roles
 
@@ -126,14 +131,20 @@ controls the unlock.
 | `{{turnInputInstructionSlot}}` | How to use the turn input according to the player-character control setting |
 
 `"suki_tool_reply": true` starts an import with `selection.toolReply`
-enabled. Clearing it removes the preset's request for tool delivery. The
-model, turn mode and delivery settings determine what the turn actually
-uses. For example, `"content":"{{toolReplySlot}}"`
+enabled. Clearing `selection.toolReply` removes the preset's default request
+for tool delivery. Add `"suki_tool_reply_toggleable": true` (default `false`;
+also editable in Hearthroom's preset editor and accepted in native saves) to
+let players turn reply-tool delivery on or off per conversation in chat while
+keeping `selection.toolReply` as the preset default. Turning it off in chat
+restores normal streaming even on model lanes that otherwise default to
+buffered delivery. The model, turn mode, and effective delivery settings
+determine what the turn actually uses. For example, `"content":"{{toolReplySlot}}"`
 in an ordered tail `system` entry places the platform's submission
 instructions there when that turn uses `submit_reply`. The slot expands to
-empty otherwise. Without the slot the platform adds those instructions after
-the preset's tail. Use the slot once and let the platform supply the
-instructions. The slot works on its own without the five preference slots.
+empty otherwise, including when a player toggles tool delivery off. Without the
+slot the platform adds those instructions after the preset's tail. Use the slot
+once and let the platform supply the instructions. The slot works on its own
+without the five preference slots.
 
 `{{lastUserMessage}}` expands to the current input supplied for rendering.
 For takeover, add `"suki_takeover_last_user_message": true` and place it in
@@ -185,30 +196,53 @@ warning `preferred_reply_language_before_history`.
 
 ## Conditional prompt entries
 
-Add `suki_when` to an enabled authored entry in `prompts[]`. Any value in an
-array can match. Every supplied field must match, including existing turn,
-history, and model predicates. Omit a field for any value. An empty array
-matches nothing.
+Add `suki_when` to an enabled authored entry in `prompts[]`. Every supplied
+field must match; any value in an array can match. Omit a field for any value.
+An empty array matches nothing.
 
 | Field | Accepted values |
 | --- | --- |
+| `min_turn`, `max_turn` | Inclusive integers `>= 1` (`1` is the first player message; swiping keeps the turn number) |
+| `min_history_chars`, `max_history_chars` | Inclusive integers `>= 0` (Unicode characters in loaded prior messages, excluding the current player message) |
+| `model_families` | Array of lowercase catalog family or series names such as `gemini` |
 | `agencies` | `coauthor`, `protect` |
 | `perspectives` | `card`, `first_user`, `second_user`, `third_limited`, `third_omniscient` |
 | `lengths` | `auto`, `recommended`, `target` |
 | `paces` | `natural`, `linger`, `advance` |
 | `styles` | `default`, `guided`, `card`, `custom` |
+| `min_length_target`, `max_length_target` | Inclusive integers; require `target` length (`auto` and `recommended` do not match) |
 
 `{"paces":["linger","natural"],"min_length_target":400,"max_length_target":800}`
-matches either pace with a target of 400–800. Bounds are inclusive integers
-and require `target`. Saved `brief`, `balanced`, and `detailed` match targets
-of 300, 800, and 1500. Use the values in the table for other legacy settings
-as well. See the [CLI preset guide](https://github.com/hearthroom/cli/blob/main/docs/presets.md) for
+matches either pace with a target of 400–800. Saved `brief`, `balanced`, and
+`detailed` match targets of 300, 800, and 1500. Use the values in the table for
+other legacy settings as well. See the
+[CLI preset guide](https://github.com/hearthroom/cli/blob/main/docs/presets.md) for
 legacy mappings and examples.
 
-Place these entries after `chatHistory`. Earlier placement can reduce cache
-reuse when preferences change and produces a warning in check and import.
+Place preference-based entries after `chatHistory`. Earlier placement can reduce
+cache reuse when preferences change and produces a warning in check and import.
+If a skipped conditional entry held any of the five response slots, the platform
+keeps the slot controls while dropping the surrounding text; if it was the only
+tail entry containing `{{lastUserMessage}}`, takeover turns off for that turn.
 Use all five response slots for full player control on a bound custom preset.
 Side contexts match the platform defaults.
+
+## Hearthroom extension fields (`suki_*`)
+
+Put top-level `suki_*` fields beside `prompts` in `st` (or inside `st.data` for
+a version-1 prompt pack), and `suki_when` on individual authored entries in
+`prompts[]`.
+
+| Field | Placement | Type & default | Effect | Related macros |
+| --- | --- | --- | --- | --- |
+| `suki_response_slots` | Top-level (import) | `boolean`, `false` | Declares intent to expose player response preferences; compiled slots control the unlock | `{{writingStyleSlot}}`, `{{perspectiveSlot}}`, `{{lengthSlot}}`, `{{ruleSlot}}`, `{{turnInputInstructionSlot}}` |
+| `suki_tool_reply` | Top-level (import) | `boolean`, `false` | Starts import with `selection.toolReply: true` to request `submit_reply` delivery | `{{toolReplySlot}}` |
+| `suki_tool_reply_toggleable` | Top-level (import & native) | `boolean`, `false` | Lets players turn reply-tool delivery on or off per conversation; editable in web preset editor | `{{toolReplySlot}}` |
+| `suki_takeover_last_user_message` | Top-level (import) | `boolean`, `false` | Omits the current player message from sent history when placed in an active tail entry | `{{lastUserMessage}}` |
+| `suki_material_roles` | Top-level (import) | `object`, omitted | Overrides roles for `personaDescription`, `charDescription`, `dialogueExamples`, `worldInfo`, `memory`, and `userHistory` | — |
+| `suki_cache_bust` | Top-level (import & native) | `"off"` \| `"on_retry"` \| `"always"`, `"off"` | Rotates the prompt prefix on Hearthroom-enabled Gemini routes | — |
+| `suki_cache_bust_toggleable` | Top-level (import & native) | `boolean`, `false` | Saved with the preset for future player toggle; author's mode applies during initial rollout | — |
+| `suki_when` | `prompts[]` entry (import & native) | `object`, omitted | Includes an enabled authored entry only when all turn, history, model, and preference predicates match | — |
 
 ## CLI editing
 

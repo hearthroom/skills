@@ -35,22 +35,36 @@ to design against. This reference covers the sandbox card whose rules run in cod
 
 ## Where the model sits
 
-A context step is the default for model moves: it has a quote, an idempotency
-key and a result the core can reconcile after a dropped connection. A main-chat
-step puts the move in the visible conversation but has no quote and no key, so
-the core can only confirm it afterwards and never resends it on its own. A
+A context step is the default for model moves: it has an idempotency key and a
+result the core can reconcile after a dropped connection. A main-chat step puts
+the move in the visible conversation but has no key, so the core can only
+confirm it afterwards and never resends it on its own. A
 main-chat step with a card tool is refused while the player's Agent mode is on,
 and always on a world card; give a world card context steps only. `narrate` is
 for text that changes nothing.
 
 ## Cost
 
-Paid steps are planned, shown and confirmed by the player before anything is
-spent: show the estimate and the cap from `turn.plan`, then `turn.run` with
-that cap. Main-chat steps add nothing to the plan, so a turn of only main-chat
-steps needs a cap the card sets and shows itself. An unknown
-charge is unknown, not zero. The game core's agent guide has the exact events
-for each outcome; draw them in the game's own screen, in the card's language.
+A model step runs when the player acts: call `game.turn.run(steps)` directly,
+with no estimate, cap or confirmation before it. The platform charges what the
+calls actually use, checks the balance itself and shows settled charges in the
+card's operation history. During play, show no credit numbers and label
+nothing free; when the balance is short, say so in the game's own screen. An
+unknown charge is unknown, not zero. The game core's agent guide has the exact
+events for each outcome; draw them in the game's own screen, in the card's
+language.
+
+## Which model plays
+
+`model.prefer` in `card.json` lists 1–5 model IDs or series names, taken from
+`hearthroom models --author`, in order; the first available one is the default
+for the chat and for every context without its own `model.prefer`. Name models
+or series only, never a provider or lane. Pick the order for what the game
+needs: a short rules game often plays well on a cheap model. The player can
+switch from the game's control bar without leaving it, and that choice wins
+over the card's order. A tool is required only for a call that sends one, so
+give a step a card tool only when it needs one and models without tool support
+stay playable.
 
 ## Saves and restoring
 
@@ -94,7 +108,7 @@ from a `blob:` URL under library hosting, and load images used as textures with
 - `hearthroom game check` is clean and `hearthroom game test` replays a short
   recorded session to the same hash twice.
 - The game was played on the trial card in a real browser, at phone and desktop
-  width, including a paid step, a reload in the middle of a turn and a
+  width, including a model step, a reload in the middle of a turn and a
   conversation switch. Draft, private and public cards load the same way; a
   difference among them is a bug.
 - `game.tags` names what the game is, most important first; topic tags still

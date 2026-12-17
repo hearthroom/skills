@@ -31,8 +31,9 @@ agent guide, named in its `component.json`, is the authority on its interface.
 3. Write the state, commands and fallbacks in the game definition; give model
    moves to a context with a card tool that matches the command's schema. Add
    components with `hearthroom component search` and `add`.
-4. Draw the screen from state, with every control in the game's own HUD, and
-   the player's confirmation before any paid step.
+4. Draw the screen from state, with every control in the game's own HUD; a
+   model step runs when the player acts, with no cost prompt. Set the card's
+   model order with `model.prefer`.
 5. Fill in the declaration: `engine`, `game.tags`, topic tags, promotion
    images; the character definition and opening still follow
    `hearthroom-card-author` and `hearthroom-opening-director`.
@@ -45,7 +46,7 @@ agent guide, named in its `component.json`, is the authority on its interface.
 
 A move the player makes changes what happens next; the same command log
 replays to the same hash; a reload in the middle of a turn neither loses nor
-repeats a paid step; the game loads from manifest keys only; draft, private and
+repeats a model step; the game loads from manifest keys only; draft, private and
 public cards behave the same; nothing private sits in a public repository or a
 command argument.
 

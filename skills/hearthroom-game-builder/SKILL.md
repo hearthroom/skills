@@ -37,10 +37,10 @@ agent guide, named in its `component.json`, is the authority on its interface.
 5. Fill in the declaration: `engine`, `game.tags`, topic tags, promotion
    images; the character definition and opening still follow
    `hearthroom-card-author` and `hearthroom-opening-director`.
-6. Run `hearthroom media manifest`, `hearthroom game check` and
-   `hearthroom game test` until clean, push to the trial card and play it in a
-   browser, then hand off to the author for spending, submitting and
-   publishing.
+6. Run `hearthroom media manifest`, `hearthroom game check`, `hearthroom game test`,
+   and `hearthroom game preview` (local 390×844 phone + 1440×900 desktop shots and
+   console errors at zero credits; `--serve` for a URL) until clean, then push to the
+   trial card and hand off to the author for spending, submitting and publishing.
 
 ## Checks
 

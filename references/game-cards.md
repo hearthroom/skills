@@ -105,8 +105,8 @@ from a `blob:` URL under library hosting, and load images used as textures with
 
 ## Before review
 
-- `hearthroom game check` is clean and `hearthroom game test` replays a short
-  recorded session to the same hash twice.
+- `hearthroom game check`, `hearthroom game test` (same hash twice) and `hearthroom game preview`
+  (local 390×844 phone & 1440×900 desktop shots, zero console/asset errors, synthetic SDK, 0 credits) pass.
 - The game was played on the trial card in a real browser, at phone and desktop
   width, including a model step, a reload in the middle of a turn and a
   conversation switch. Draft, private and public cards load the same way; a

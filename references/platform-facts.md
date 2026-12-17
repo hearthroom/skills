@@ -1492,3 +1492,10 @@ The literal capability names are `sdk.history.capabilities()`,
 `HISTORY_UNAVAILABLE` (keep a readable unknown state), `HISTORY_STALE` (restart
 the whole page chain), `HISTORY_CURSOR_INVALID` (discard the cursor), and
 `HISTORY_LIMIT` (reduce page size or use metadata-only reads).
+
+## Godot 4 Web game cards
+
+- Supported engine value in `card.json` `game.engine`: `godot` (alongside `phaser`, `three`, `dom`, and `none`).
+- Supported exports: Godot 4.3+ **GDScript** projects exported for **Web with Thread Support disabled** (single-threaded, Compatibility Renderer). C# Web exports and multi-threaded (`SharedArrayBuffer` / COOP+COEP) exports are not supported.
+- Hosting and formats: both `library` and `github` hosting accept `.js`, `.wasm`, and `.pck` up to **100 MiB** per file (`github` hosting is recommended for large `.wasm`/`.pck` files). Provider media library detects `.pck` from its `GDPC` binary header (`application/x-godot-pck`, `data` kind); the GitHub relay serves `.pck` as `application/octet-stream` with `nosniff`.
+- AI turns and content boundaries: use `official/engine-godot` (`createGodotAdapter` + `addons/hearthroom/hearthroom_bridge.gd`) to connect GDScript to `official/game-core`. AI turns run directly via `Hearthroom.run_turn(steps)` without upfront quote barriers or canvas cost estimates; model selection belongs to the host stage control bar and `card.json` `model.prefer`. The bridge never exposes raw `sdk`, `window.parent`, `postMessage`, lorebooks, regex rules, or system prompts to Godot.

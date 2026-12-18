@@ -65,7 +65,7 @@
   "references/material-distillation.md": 96,
   "references/opening-design.md": 171,
   "references/originality-adaptation.md": 95,
-  "references/platform-facts.md": 1501,
+  "references/platform-facts.md": 1517,
   "references/play-engine-design.md": 219,
   "references/playtest-loop.md": 360,
   "references/premise-workshop.md": 134,
@@ -95,8 +95,8 @@
   "examples/synthetic-card-briefs.md": 344,
   "references/generated-music.md": 70,
   "references/chinese-ai-isms.md": 115,
-  "skills/hearthroom-game-builder/SKILL.md": 58,
-  "references/engine-phaser.md": 44,
-  "references/engine-three.md": 47,
-  "references/game-cards.md": 116
+  "skills/hearthroom-game-builder/SKILL.md": 64,
+  "references/engine-phaser.md": 47,
+  "references/engine-three.md": 49,
+  "references/game-cards.md": 126
 }

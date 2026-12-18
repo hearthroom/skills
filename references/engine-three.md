@@ -1,10 +1,12 @@
 # Three.js for game cards
 
-Read this when a game card draws a 3D scene with the official Three.js adapter
+Read this when a game card draws a 3D scene with the Three.js adapter
 (`official/engine-three`, Three.js r187 bundled with the adapter into one
-module). The adapter's agent guide has the interface, budgets and a playable
-template; this page is what to keep in mind around it. `game-cards.md` owns the
-game card itself.
+module, the stable core default; `community/engine-three` tracks the same SemVer
+line for faster iteration—never lock both in one card). The adapter's agent
+guide has the interface, budgets and a playable template; this page is what to
+keep in mind around it. Submit adapter fixes or enhancements as pull requests
+to `hearthroom/components-community`. `game-cards.md` owns the game card itself.
 
 ## When Three.js fits
 

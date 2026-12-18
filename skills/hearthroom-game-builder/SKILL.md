@@ -30,7 +30,11 @@ agent guide, named in its `component.json`, is the authority on its interface.
    or a public GitHub repository), then run `hearthroom game init <dir>`.
 3. Write the state, commands and fallbacks in the game definition; give model
    moves to a context with a card tool that matches the command's schema. Add
-   components with `hearthroom component search` and `add`.
+   components with `hearthroom component search` and `add`: use `official/*` by
+   default for the five stable core components (`game-core`, `engine-phaser`,
+   `engine-three`, `engine-godot`, `multi-context-table`), `community/*` for
+   all other functional components, and `community/<core>` only when a card
+   needs core changes not yet promoted to `official`.
 4. Draw the screen from state, with every control in the game's own HUD; a
    model step runs when the player acts, with no cost prompt. Set the card's
    model order with `model.prefer`.
@@ -55,4 +59,6 @@ command argument.
 - Do not let the model write the game state; it proposes commands.
 - Do not edit files under `assets/components/`; update the component or wrap it
   in the card's own code.
+- Do not lock both `official/<name>` and `community/<name>` for the same
+  component in one card.
 - Do not spend credits, push a public version or submit without the author.

@@ -95,6 +95,16 @@ lock, and edits there fail `component verify` and are lost on `component update`
 Read each component's agent guide (named in its `component.json`) before using
 its interface.
 
+Pick `official/*` by default for the five stable core components (`game-core`,
+`engine-phaser`, `engine-three`, `engine-godot`, `multi-context-table`) and
+`community/*` for all other components (UI kits, input, HUD, judges, narrators,
+audio, templates). The five core components share one SemVer line across both
+sources: switch a core component to `community/<core>` only when you need
+changes not yet promoted to `official`, and never lock both `official/<name>`
+and `community/<name>` in the same card. When a component is missing or needs a
+fix, submit a pull request to `hearthroom/components-community` following its
+`AGENTS.md` and `CONTRIBUTING.md`.
+
 Choose the hosting with the author. The media library keeps everything with the
 card and counts toward the library's storage. GitHub hosting costs no library
 space, but the repository is public, so the Lorebook, display rules and

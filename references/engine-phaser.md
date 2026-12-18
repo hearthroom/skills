@@ -1,9 +1,12 @@
 # Phaser for game cards
 
-Read this when a game card draws a 2D scene with the official Phaser adapter
-(`official/engine-phaser`, Phaser 4.3). The adapter's agent guide has the
-interface and a playable template; this page is what to keep in mind around it.
-`game-cards.md` owns the game card itself.
+Read this when a game card draws a 2D scene with the Phaser adapter
+(`official/engine-phaser`, Phaser 4.3, the stable core default; `community/engine-phaser`
+tracks the same SemVer line for faster iteration—never lock both in one card).
+The adapter's agent guide has the interface and a playable template; this page
+is what to keep in mind around it. Submit adapter fixes or enhancements as pull
+requests to `hearthroom/components-community`. `game-cards.md` owns the game
+card itself.
 
 ## When Phaser fits
 

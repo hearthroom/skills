@@ -1241,12 +1241,28 @@ component's id, version, source repository, commit, manifest SHA-256, folder
 add` writes it after verifying every file. Components are copied in at build
 time and run with the card's own script permissions; nothing loads from a
 source during play. `official/…` and `community/…` ids resolve through the
-platform catalog; any other source name resolves only through the signed-in
-account's source list (up to 20; `official`, `community` and `gh` are
+platform catalog: `official` (`hearthroom/components`, MIT) holds the five
+stable core components (`game-core`, `engine-phaser`, `engine-three`,
+`engine-godot`, `multi-context-table`), while `community`
+(`hearthroom/components-community`, MIT / Apache-2.0 / BSD-2-Clause /
+BSD-3-Clause) is the primary iteration channel for all other components and
+also carries the five core components on the same SemVer line. Community
+maintainers review pull requests; merges auto-tag and auto-index into the
+platform catalog, and verified core releases are manually promoted to
+`official`. A card cannot lock both `official/<name>` and `community/<name>`
+for the same component. Any other source name resolves only through the
+signed-in account's source list (up to 20; `official`, `community` and `gh` are
 reserved) and its Git tag `<name>@<version>`. A component's entry file is at
 most 2 MiB, its files 20 MiB in all, its cover and up to 4 screenshots 512 KiB
 each. Source and component `README.md` (and `README.<language>.md`) are shown
 up to 64 KiB; the source index `hearthroom-index.json` is at most 512 KiB.
+
+**Stage as canvas.** The play stage and sandbox host act only as a canvas
+providing SDK capabilities; they do not render game-specific UI or change
+shared behaviour across other cards. Build gameplay UI and wrappers (such as
+an in-game model picker) inside components on top of existing SDK capabilities.
+When a component needs a foundational capability the stage does not yet expose,
+request that base capability instead of adding UI to the stage.
 
 **Launching.** Display rules turn relative media sources into `data:,` and take
 only `https:` for an external `<script src>`, so a game starts from an inline

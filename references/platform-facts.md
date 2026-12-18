@@ -773,7 +773,7 @@ prose.
   `sdk.share.qr(text)` (see share links above; `qr` takes 1–1024 characters),
   `sdk.shared.read/vote/add/leaderboard`, `sdk.share.poll/tallyLink/respond/results` (see polls above),
   `sdk.debug.log(...)` (panel only in the author's Play draft with `?sdkDebug=1`). `sdk.version` is the
-  string `'1'`. Rate limits per minute: `save.set` 20, `message.send` 3 by
+  string `'1'`. Rate limits per minute: `save.set` 60, `message.send` 3 by
   gesture and 3 automatic, `message.edit` 10 → `RATE_LIMITED`.
 - **Negotiated contexts:** check `sdk.capabilities().contexts` first. When false,
   `sdk.context.run/stop/list/instances/truncate/quote/quoteMany/models/setModel`,

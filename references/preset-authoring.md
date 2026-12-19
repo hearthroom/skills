@@ -110,6 +110,14 @@ or `system` as overrides of its default `user` role. The current player
 message follows the platform's usual handling unless the preset places it
 through takeover.
 
+The platform also owns the card's output contract (`outputContract`); markers
+and `suki_material_roles` do not move or re-role it. Under the ordinary history
+policy, it is sent as a `system` message after the platform's post-history
+guards and before the preset's post-history entries. Under the cache-stable
+policy (used once a recalled Lorebook entry or summary enters history), it
+moves into the pre-history stable prefix after the preset's prefix entries and
+static card material.
+
 ## Response preferences, reply tool and current input
 
 Use the five preference slots exactly once each across enabled, non-excluded
@@ -117,8 +125,11 @@ ordered `system` entries after `chatHistory` with `injection_position: 0`
 or omitted. All five together let the player set those preferences in the
 conversation. A partial or duplicated
 set requires adjustment before use. With none, the custom preset locks
-agency, style, perspective and pace. Length remains adjustable. Safety
-level and custom instructions remain locked under a custom preset.
+agency, style, perspective and pace. Length remains adjustable. Safety level
+and custom-instructions controls stay locked under a custom preset, and the
+platform omits the content-scope block (both the card's `customInstructions`
+and the player's persona custom instructions) from the prompt because the
+preset owns content scope.
 `"suki_response_slots": true` declares intent. The compiled slot layout
 controls the unlock.
 
@@ -198,7 +209,10 @@ warning `preferred_reply_language_before_history`.
 
 Add `suki_when` to an enabled authored entry in `prompts[]`. Every supplied
 field must match; any value in an array can match. Omit a field for any value.
-An empty array matches nothing.
+An empty array matches nothing. `suki_when` evaluates only the fields below
+(turn count, prior history length, model family, and effective reply
+preferences); it does not read card variables, preference notes, or message
+text.
 
 | Field | Accepted values |
 | --- | --- |

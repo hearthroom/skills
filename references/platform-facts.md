@@ -723,10 +723,11 @@ prose.
   input, but a `page`-mode opening choice is sent without it, and rewrite and
   continue reuse the stored line) and `sdk.message.edit(id, text)` (`id` is the bubble's
   `data-msg-id`, the server id; same confirmation rule),
-  `sdk.save.get/set/remove/keys` (keys `[A-Za-z0-9_-]{1,64}`, at most 10 keys
+  `sdk.save.get/set/remove/keys/limits` (keys `[A-Za-z0-9_-]{1,64}`, at most 10 keys
   per card per player, shared by every save slot of the card (a state per slot
-  needs its own key per current `archive.list()` `id`; a fork does not roll it back), 64 KiB each as
-  the UTF-8 bytes of the JSON value, kept across devices; the host loads them
+  needs its own key per current `archive.list()` `id`; a fork does not roll it back), 1 MiB in all as
+  UTF-8 bytes of the JSON values, one key may use all of it, over it `INVALID_ARGS`; `limits()` gives
+  `{ maxKeys, maxValueBytes, maxTotalBytes }`, absent on older hosts (64 KiB a value), kept across devices; the host loads them
   before any rule script runs and never reloads them during the page, so a
   write from another device shows up only after a reload; when they could not
   be loaded (signed out, network) `get` and `keys` throw `HOST_DENIED` for the

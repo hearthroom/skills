@@ -986,10 +986,10 @@ selectors authors used there (`.mes`, `.mes_text`, `.mes.Ai` / `.mes.User`,
 has no `sdk`, no `[data-chat]` nodes and no `--chat-*` variables; a card that
 uses them must set `pageMode` to `sandbox`. `<img onerror>` boot scripts work
 on both pages, while `<script>` in classic runs only from the function bar and
-matched message bodies. Classic adopts `position: fixed` nodes appended to
-`document.body` into its mount container: a timer checking
-`panel.parentNode !== document.body` remounts on every tick and resets
-`scrollTop` to `0`, so check `!panel.isConnected` instead. `mountLayer: "under"`
+matched message bodies. Classic moves card-owned `position: fixed` nodes from
+`document.body` into the canvas mount container, where they stay connected.
+Remount only when `!panel.isConnected`: checking `panel.parentNode !== document.body`
+would remount a live panel on every check and reset its scroll. `mountLayer: "under"`
 (`pageDepth` 1/0/`under` on MMD import, "Lower layer" in the editor) places the
 author mount in a stacking context below the composer, so full-screen overlays
 need `mountLayer: "over"`.

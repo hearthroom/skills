@@ -1160,9 +1160,9 @@ hearthroom models | tags --preset [--lang <loc>] | tags --zone zh | search | med
   event is printed as one JSON object per line. Model usage is charged even
   if a reply is safety-blocked, refused for its content, reaches the output
   limit, or is stopped, including when no reply text is shown. Platform errors
-  (including deployment interruptions) and service errors with no model usage
-  are not charged; read final `settled` and `chargeCredits` values rather than
-  inferring the charge from the reply state. A reply left incomplete keeps the conversation busy:
+  (including deployment interruptions) are not charged, nor is a reply whose
+  model service fails or drops before any thinking or text; read the final
+  `settled` and `chargeCredits`, not the reply state. A reply left incomplete keeps the conversation busy:
   further sends and `--new-session` return `409 chat_operation_conflict` until
   the server lets go (about two to three minutes in CLI 0.5.0; `--stop` did
   not release it sooner), so poll `--history` before retrying. Turns sent with `play` do not pass

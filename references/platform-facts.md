@@ -205,7 +205,7 @@ Body/display files under `assets/` still use the personal library. A file also u
 Library URLs mirror paths: `assets/art/expr/happy.webp` → `<libraryPrefix>/<folder>/art/expr/happy.webp`.
 `media.folder` defaults to the card name and is recorded on first push; renaming a card does not move files. A series may share a folder for body/display art, without sharing card-image storage.
 
-- Moving library files/folders changes their URLs; old URLs stop working. `hearthroom media mv <old> <new>` lists affected cards: update their references or warn the author, confirm with `--yes`, then update `media.folder`. Legacy card-image references still block the move.
+- Moving library files/folders changes their URLs; old URLs stop working. `hearthroom media mv <old> <new>` lists affected cards and why each still needs the files; a public card stops loading them at once. Update their references or warn the author, confirm with `--yes`, then update `media.folder`. Legacy card-image references still block the move.
 - Push follows website renames and reuploads files deleted there.
 - Group readable names by job: `art/bg/night.webp`, `art/expr/shy.webp`, `art/npc/elder.webp`, `ui/frame.webp`. No hash, card ID, date or version, except content-hashed external scripts described below. Paths are case-sensitive; code-built names use lowercase ASCII with hyphens.
 - Upload final sizes/formats. Same-path library replacement updates body/display references; card uploads remain independent immutable copies.
@@ -454,11 +454,11 @@ text in a tag the page added to the player's line. Platform blocks
   Upload files up to 100 MB via the media library or `hearthroom media upload` and use their URLs.
   Naming the file with its content hash gives each update a fresh URL. Use a small inline
   stub to accept calls made before the external script finishes loading.
-- `media rm` refuses library assets used by any card-image slot. A file
-  a rule loads by URL is deleted even while the approved copy still loads it,
-  so old hashed copies are pruned by checking what the draft, the approved copy
-  (`card view` gives its role id; pull it into a scratch folder) and any
-  submission still in review refer to, keeping recent ones for open pages.
+- `media rm` never deletes a file that a public card or a card in review uses, or one set as a card image.
+  Push a version that no longer uses it, wait for the review, then delete. Files that only drafts, older versions or
+  already played cards use, and scripts, data files and fonts no card names, are listed first; `--yes` deletes them.
+  The check reads your cards' text, rules, CSS, Lorebook and opening page. It cannot see a URL that a script
+  assembles, or one used outside your own cards, so look for those before `--yes`.
 - `assets/` paths written in a rule are uploaded on push and rewritten to
   their served URL. A directory reference uploads every file in that
   directory and rewrites the directory part, so the file name can come from

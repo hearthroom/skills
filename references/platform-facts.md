@@ -457,8 +457,8 @@ text in a tag the page added to the player's line. Platform blocks
 - `media rm` never deletes a file that a public card or a card in review uses, or one set as a card image.
   Push a version that no longer uses it, wait for the review, then delete. Files that only drafts, older versions or
   already played cards use, and scripts, data files and fonts no card names, are listed first; `--yes` deletes them.
-  The check reads your cards' text, rules, CSS, Lorebook and opening page. It cannot see a URL that a script
-  assembles, or one used outside your own cards, so look for those before `--yes`.
+  The check reads your cards' text, rules, CSS, Lorebook and opening page. It misses URLs a script assembles, uses
+  outside your own cards, and all Workshop extensions, even yours. An unlisted file may still be in use: look first.
 - `assets/` paths written in a rule are uploaded on push and rewritten to
   their served URL. A directory reference uploads every file in that
   directory and rewrites the directory part, so the file name can come from

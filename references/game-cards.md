@@ -33,6 +33,43 @@ to design against. This reference covers the sandbox card whose rules run in cod
 - Keep values the model must not see out of command arguments: the replay record
   travels in every context call's `vars`, which the model reads and pays for.
 
+## One step, one tool
+
+Give each decision the model makes its own card tool, holding only the fields
+that decision needs, all of them in `required`, with
+`additionalProperties: false` on every object. One tool that covers every phase
+leaves the model to work out which fields apply now, and a tool call whose
+arguments fail the schema is still charged. Where the model may pass or stay
+silent, make that a value it writes, not a field it leaves out:
+
+```json
+{
+  "name": "cast_vote",
+  "description": "Vote for one seat, or abstain, and say one line to the table.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "target": {"type": "string", "enum": ["seat_1", "seat_2", "seat_3", "abstain"]},
+      "speech": {"type": "string", "description": "Said aloud to every seat. Empty string to say nothing."}
+    },
+    "required": ["target", "speech"],
+    "additionalProperties": false
+  }
+}
+```
+
+Keep one text field per audience in a step: with two of similar meaning, such
+as `say` and `speech`, the model puts the line in the wrong one. A private line
+belongs only in a step where that seat can really speak in private.
+
+This narrows the format, not the play: rules and situation stay in the prompt.
+Schemas are fixed when the card is pushed, so the core still checks what
+changes during a game, such as whether that seat is still in play. List every
+step tool in the context's `tools` and choose one per `run` with `tool`; what
+that does to the cached prefix on each line is under "Card contexts" in
+`platform-facts.md`. When an update replaces a tool, keep accepting the old
+one's answer, because a call sent before the update can finish after it.
+
 ## Where the model sits
 
 A context step is the default for model moves: it has an idempotency key and a

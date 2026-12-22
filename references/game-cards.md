@@ -62,6 +62,14 @@ Keep one text field per audience in a step: with two of similar meaning, such
 as `say` and `speech`, the model puts the line in the wrong one. A private line
 belongs only in a step where that seat can really speak in private.
 
+Models tend to fill fields in the order they read them, and the platform does
+not keep yours: storing a card sorts the keys of every object, nested ones too,
+by name length and then alphabetically. Array order, such as `required`, stays.
+Give what should be decided or said first a short name and private notes a
+longer one: `speech` before `privateNote`, not `note` before `speech`. With the
+note first, a model sometimes writes the whole speech into it. A folder from
+`card pull` does not show the stored order, so judge it by the names.
+
 This narrows the format, not the play: rules and situation stay in the prompt.
 Schemas are fixed when the card is pushed, so the core still checks what
 changes during a game, such as whether that seat is still in play. List every

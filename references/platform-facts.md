@@ -809,6 +809,12 @@ prose.
   bubble; after an `await` or a timeout the scope is gone, so capture the
   bubble's elements synchronously. `Element.querySelector` (for example from
   `document.body`) is not scoped.
+- The extraction reads the rule as plain text, `<style>` first, so a
+  `<style>…</style>` written inside a script's string (an `innerHTML`
+  template) is taken out too, and a `</script>` in a string ends the script
+  there. The code then finds no style element and stops at load. Build it with
+  `document.createElement('style')` and set `textContent`; a module loaded by
+  URL is not affected.
 - Scripts: every `<style>` and `<script>` in every enabled rule is extracted
   when the card loads, matched or not (fenced code blocks are left alone);
   styles merge into one stylesheet, scripts run once per card, in rule order,

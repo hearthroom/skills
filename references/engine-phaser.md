@@ -22,6 +22,7 @@ the banner and gamepad input, loads images through image elements with
 first tap and unmounts on `stage:close` and `dispose`. Leave those settings in
 place: image elements are what lets image requests go straight to GitHub under
 GitHub hosting, and anonymous cross-origin loading keeps the canvas usable.
+After `stage:close` nothing is left to tap: show a way back in, for example with `community/game-barrier`.
 
 ## Writing the scene
 

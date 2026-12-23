@@ -738,7 +738,10 @@ prose.
   (`el()` returns the node even when closed, so decide by `visible()`; your
   own `close()` does not emit `stage:close`; in `full`, browser or phone Back
   closes the stage and emits it, and a second Back leaves the page; a card that
-  adds its own history step before it opens the stage handles that Back itself), `sdk.role.get()` → `{name,
+  listens for `stage:close` must show its own way back to the stage, and when
+  nothing listens and the stage still holds content the platform shows a button;
+  a card that adds its own history step before it opens the stage handles that
+  Back itself), `sdk.role.get()` → `{name,
   avatarUrl}`, `sdk.user.get()` → `{nickname, avatarUrl, locale}` (the key is
   `nickname`, not `name`), `sdk.text.convert(text)` and `sdk.text.ready()`
   (see Chinese script below), `sdk.model.get()` → `{name, cost}` (the

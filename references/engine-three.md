@@ -23,6 +23,7 @@ pixel ratio of at most 2, the update loop, pointer picking turned into
 commands, pausing on a hidden page and on a lost WebGL context with a rebuild
 when it returns, and disposal of geometry, materials, textures and the renderer
 on `stage:close` and `dispose`.
+After `stage:close` nothing is left to tap: show a way back in, for example with `community/game-barrier`.
 
 ## Writing the scene
 

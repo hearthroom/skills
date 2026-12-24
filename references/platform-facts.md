@@ -357,6 +357,39 @@ stops applying. The identity projection omits private and universal extensions. 
 it returns `{items: [], openingSource: null}`; switching conversations during a
 call requires reading again. This query uses no model credits.
 
+### Switching author DLC from the card
+
+`sdk.workshop.dlc` (classic: `window.stage.workshop.dlc`) lets a card show its
+author's published DLC and switch one after a player's click. Player extensions
+are not listed. The platform shows nothing, so the card tells the player what
+changed. Neither call uses model credits.
+
+`list()` returns `{items, canChange}`; `canChange` is false when signed out. Items
+have `workshopId`, `name`, `summary`, `coverUrl`, `rating`, `version`, `kinds`
+(`lore`, `display`, `opening`), `residentChars`, `enabled` (this conversation;
+`null` before one exists), `enabledForNew`, `loaded` (its display content is on
+this page), `defaultAttached` and `needsConfirmation`. Until an adult confirmation,
+the name, summary, cover and rating are empty.
+
+`set(workshopId, enabled, {beforeReload})` returns `{items, applied}`. During a
+conversation it changes only that conversation; before one, the player's setting
+for the card. `applied.lore` is `next_send`, `applied.opening` is `next_start` and
+`applied.display` is `reload` when that part changes, otherwise `none`.
+
+A DLC with display content reloads the card page once, on or off. Save the
+current screen in `beforeReload` (5 seconds) and restore it at startup; if it is
+missing, fails or times out, nothing changes. Lorebook-only and opening-only DLC
+do not reload. `sdk.context.run` returns `BUSY` until the switch and reload end.
+
+| Code | `data.reason` | Meaning |
+|---|---|---|
+| `UNAUTHORIZED` | `gesture`, `login`, `adult` | no click, signed out, or adult confirmation not completed |
+| `HOST_DENIED` | `reload` | `beforeReload` missing, failed or timed out |
+| `HOST_DENIED` | `default` | a default DLC cannot be turned off before the conversation starts |
+| `HOST_DENIED` | none | unsupported host, or the DLC is unavailable |
+| `BUSY` | `set`, `reply`, `calls` | another switch, a reply, or context results still arriving |
+| `NETWORK` | none | outcome unknown; read `list()` or send the same value again |
+
 ### Author DLC Lorebook packages
 
 An author DLC accepts up to 10,000 `lorePacks`. `scriptCanSwitchPacks` controls

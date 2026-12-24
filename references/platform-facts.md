@@ -880,6 +880,8 @@ prose.
   (the suggestion bulb; a script may hide it and insert its own button in the
   anchor), `.composer-field` with `input`, `model-chip`, `send`, and
   `[data-action="more"]`; full list: `standardComposer` in the contract.
+  Above it, the platform's button back to a closed `full` stage is
+  `stage-way-back` (`stage-way-back-open`, `stage-way-back-close`).
   Unlike MMD, every control is `div[role=button]` (no `button[...]`, no
   `:disabled`), shortcut keys are in `data-shortcut`, input / field / more sit
   one or two wrappers deeper (MMD's `>` and `+` selectors miss), model chip

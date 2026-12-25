@@ -136,3 +136,12 @@ test('line budgets: over budget, unbudgeted, stale and slack entries are reporte
   const slack = await validateRepo(await repo({ ...base(), 'references/x.md': lines(3), 'scripts/line-budget.json': budget({ ...ok, 'references/x.md': 30 }) }));
   assert.ok(slack.some(f => f.startsWith('references/x.md: 3 lines, budget 30; lower the budget to 3')), slack.join('\n'));
 });
+
+test('CRLF line endings in skill frontmatter and references pass validation', async () => {
+  const findings = await validateRepo(await repo({
+    ...base(),
+    'skills/hearthroom-a/SKILL.md': good.replace(/\n/g, '\r\n'),
+    'references/x.md': '# x\r\n\r\nLine two.\r\n',
+  }));
+  assert.deepEqual(findings, []);
+});

@@ -23,17 +23,18 @@ async function upstream() {
   return await r.text();
 }
 
-const theirs = (await upstream()).trim();
+const norm = (s) => s.replace(/\r\n/g, '\n').trim();
+const theirs = norm(await upstream());
 const contract = JSON.parse(theirs);
 if (contract.name !== 'hearthroom-sandbox-contract' || !/^[a-f0-9]{40}$/.test(contract.stageCommit ?? '')) {
   throw new Error('Expected the public Hearthroom sandbox contract with a Stage version');
 }
 let ours = '';
-try { ours = readFileSync(LOCAL, 'utf8').trim(); } catch { /* first sync */ }
+try { ours = norm(readFileSync(LOCAL, 'utf8')); } catch { /* first sync */ }
 if (theirs === ours) { console.log('✔ sandbox-contract.json is current'); process.exit(0); }
 if (args.includes('--check')) {
-  console.log('✖ scripts/sandbox-contract.json differs from the chat page\'s contract; run node scripts/sync-contract.mjs, then npm test (facts-vs-contract) and update platform-facts.md');
+  console.log('✖ scripts/sandbox-contract.json differs from the chat page\'s contract; run node scripts/sync-contract.mjs, then npm test');
   process.exit(1);
 }
 writeFileSync(LOCAL, theirs + '\n');
-console.log(`✔ wrote ${LOCAL}; now run npm test and update references/platform-facts.md for any new name`);
+console.log(`✔ wrote ${LOCAL}; now run npm test`);

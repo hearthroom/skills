@@ -172,7 +172,7 @@ so a new session can pick up where the last one stopped.
   in screenshots, not assumed to work from the source.
 - **Platform facts have one entry point.** [`references/platform-facts.md`](references/platform-facts.md)
   covers fields, limits, Lorebook behaviour, display rules, chat pages and CLI commands,
-  and links to the chat preset format. CI checks the sandbox contract against the chat page's open source every week.
+  and links to the chat preset format. What a card can do on the chat page is in the [Stage API](https://sukisuki.ai/en/developers/stage), which agents read as Markdown or with `hearthroom docs stage`. CI compares the sandbox contract with the published one every week.
 
 ## What's inside
 

@@ -1,38 +1,48 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// The facts sheet is prose over the generated contract: every name the contract lists must be
-// present in the facts sheet, so documentation cannot fall behind the chat page's source.
+// The Stage API documentation describes every name in the contract and is checked where it is
+// written. Here the direction is the other one: what this toolkit says about the chat page must
+// exist, and a topic it sends an agent to must be one the documentation has.
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const contract = JSON.parse(readFileSync(path.join(ROOT, 'scripts/sandbox-contract.json'), 'utf8'));
-const facts = readFileSync(path.join(ROOT, 'references/platform-facts.md'), 'utf8');
+const read = (file) => readFileSync(path.join(ROOT, file), 'utf8');
+const contract = JSON.parse(read('scripts/sandbox-contract.json'));
+const pages = ['references', 'skills', 'assets'].flatMap((dir) => readdirSync(path.join(ROOT, dir), { recursive: true, withFileTypes: true })
+  .filter((f) => f.isFile() && f.name.endsWith('.md')).map((f) => path.relative(ROOT, path.join(f.parentPath, f.name))));
+const facts = read('references/platform-facts.md');
+const topics = [...facts.matchAll(/^\| `([a-z-]+)` \| /gm)].map((m) => m[1]);
 
-test('every sdk capability, event and error code in the contract is named in the facts sheet', () => {
-  const missing = [];
-  for (const cap of contract.sdk.capabilities) {
-    const [key, method] = cap.split('.');
-    const ok = method ? new RegExp(`sdk\\.${key}\\.[\\w/]*\\b${method}\\b|\`${method}\`|/${method}\\b|\\b${method}/`).test(facts) : facts.includes(`sdk.${key}`);
-    if (!ok) missing.push(cap);
-  }
-  for (const ev of contract.events.names) if (!facts.includes(`\`${ev}\``)) missing.push(ev);
-  for (const code of contract.errorCodes) if (!facts.includes(`\`${code}\``)) missing.push(code);
-  assert.deepEqual(missing, []);
+/** sdk names used in a text that the contract does not have. */
+export function unknownNames(text) {
+  const known = new Set(contract.sdk.capabilities), roots = new Set([...known].map((c) => c.split('.')[0]));
+  const absent = new Set([...contract.sdk.notProvided, 'sdk.vars'].map((n) => n.replace(/^sdk\./, '')));
+  return [...text.matchAll(/\bsdk\.([a-z][A-Za-z]*)(?:\.([a-z][A-Za-z]*))?(?:\.([a-z][A-Za-z]*))?/g)].flatMap(([all, a, b, c]) => {
+    if (absent.has(a) || absent.has(`${a}.${b}`)) return [];
+    const isKnown = [...known].some((k) => k === a || k === `${a}.${b}` || k === `${a}.${b}.${c}` || (!b && roots.has(a)) || (!c && k.startsWith(`${a}.${b}.`)));
+    return isKnown ? [] : [all];
+  });
+}
+
+test('every sdk name the toolkit uses exists in the contract', () => {
+  assert.deepEqual(pages.flatMap((p) => unknownNames(read(p)).map((n) => `${p}: ${n}`)), []);
 });
 
-test('every data-chat node, slot and --chat-* variable in the contract is named in the facts sheet', () => {
-  const missing = [];
-  for (const n of contract.nodes.dataChat) if (!facts.includes(`"${n}"`) && !facts.includes(`\`${n}\``) && !facts.includes(`${n}\``)) missing.push(`data-chat=${n}`);
-  for (const s of contract.nodes.dataSlot) if (!facts.includes(`"${s}"`) && !facts.includes(`\`${s}\``)) missing.push(`data-slot=${s}`);
-  for (const v of contract.css.chatVars) if (!facts.includes(v) && !facts.includes(`\`${v.replace('--chat-', '')}\``)) missing.push(v);
-  assert.deepEqual(missing, []);
+test('an sdk name that does not exist is reported', () => {
+  assert.deepEqual(unknownNames('`sdk.save.put(1)`, `sdk.save.get("a")` and `sdk.teleport()`'), ['sdk.save.put', 'sdk.teleport']);
+});
+
+test('a Stage API topic named anywhere is in the topic table', () => {
+  assert.ok(topics.length > 20);
+  const unknown = pages.flatMap((p) => [...read(p).matchAll(/(?:Stage API topics?|topic|docs stage) `?([a-z-]+)`/g), ...read(p).matchAll(/developers\/stage\/([a-z-]+)\.md/g)]
+    .map((m) => m[1]).filter((t) => !topics.includes(t)).map((t) => `${p}: ${t}`));
+  assert.deepEqual(unknown, []);
 });
 
 test('the not-provided list and the provider limits appear in the facts sheet', () => {
   for (const n of contract.sdk.notProvided) assert.ok(facts.includes(n), n);
-  assert.ok(facts.includes('512 KB') || facts.includes('512 KiB'));
-  assert.ok(facts.includes('32 MB') || facts.includes('32 MiB'));
-  for (const r of contract.rules.rollbackReasons) assert.ok(facts.includes(`\`${r}\``), r);
+  assert.ok(facts.includes('512 KiB'));
+  assert.ok(facts.includes('32 MiB'));
 });

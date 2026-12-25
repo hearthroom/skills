@@ -15,8 +15,8 @@ is stripped and on a `<button>` kept; `<状态>` is stripped with its text kept;
 read the field table; the eleventh `save` key is refused (sequential writes); whether an inline `<script>` in the function bar's text runs (`barInlineScriptRan`: it does not on the shell's own render path, the play page's host path is what the live run settles).
 
 `welcome.md` carries the marker the rules consume. Run it in the offline preview
-(`bench/card-preview` in the chat page's repository) and read `__probe.results` from the
+(`hearthroom card preview`) and read `__probe.results` from the
 console; push it as a trial card to run the same checks on the live page, where the host's
 render path is what the player gets (the `authorDataStripped` and `barAuthorDataStripped`
-results on the live page settle the question the facts sheet leaves open). Delete the trial
+results on the live page settle whether a rule's own `data-*` attributes reach the page). Delete the trial
 card afterwards. Do not publish it.

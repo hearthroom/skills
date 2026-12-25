@@ -4,7 +4,7 @@ Load this reference when a card composes its music in the page (a synthesizer
 and a conductor that follows the story) instead of playing recorded files.
 What the music says is the card's own; this page says what makes generated
 music hold up over hours of play and how to check it. Starting sound needs a
-player's tap (`platform-facts.md`).
+player's tap (Stage API topic `scripts`).
 
 ## What the player should hear
 

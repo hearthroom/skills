@@ -46,7 +46,7 @@ credits on a draft that still fails the card checks or has `blockers` in
   `cost-and-boundaries.md`). Confirm `card.json` has `language`; without it
   the provider replies in English.
 - `play -m` may spend the author's credits at the model's rate; usage charges
-  and platform-error waivers follow `platform-facts.md`, CLI commands.
+  and platform-error waivers follow `platform-facts.md`, The CLI loop.
   State the cost stance for the whole run (turns, both models) and
   get the author's consent before the first turn. A request for a test plan
   alone means no turn is sent.
@@ -167,7 +167,7 @@ sent with `hearthroom play` do not pass through the play page, so anything a
 card script builds from the page (caches, counters, unlocks, ending
 detection) does not see them. Paste replies from the transcript into
 `preview/replies.md` and run the offline preview (`platform-facts.md`,
-Offline preview) when the chat page's repository is available; otherwise
+Offline preview); without Chrome,
 open the play link the CLI prints, or record "reply display not checked".
 
 Say which evidence you have. A layout checked in a desktop browser with an

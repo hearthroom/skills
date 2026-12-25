@@ -158,7 +158,7 @@ From `check-card.mjs` and `card render --json`:
   DOM counts: one status panel per bubble, none in the function bar; no
   overflow, clipped text, invisible text or unreadable contrast, on a narrow
   and a wide viewport. Check dark, and light too when `cardFormat` is
-  `tavern` (the facts sheet: an `mmd` card is locked to dark).
+  `tavern` (an `mmd` card is locked to dark).
 - The offline preview and an emulated viewport are simulation; say "verified
   in simulation" until a tester has checked a device.
 - Layout supports the card mood without making the page one-note.

@@ -214,3 +214,17 @@ test('cssDialect must be one the site accepts; cardFormat lists every accepted v
   assert.ok(!errors.some((e) => e.startsWith('rules.json#ok:')), errors.join('\n'));
   assert.ok(errors.some((e) => e.includes('cardFormat "sillytavern"') && e.includes('fengyue')), errors.join('\n'));
 });
+
+test('nested capabilities pass, a misspelled one fails, and a name that is not open yet is a warning', async () => {
+  const say = async (script) => msgs(checkCard(await card({
+    'rules.json': { pageMode: 'sandbox', rules: [{ id: 'k', find: '[k]', replace: `<script>${script}</script>`, enabled: true }] },
+  }))).filter((x) => x.includes('sdk.'));
+  assert.deepEqual(await say('sdk.workshop.dlc.list(); sdk.workshop.packs.get()'), []);
+  assert.ok((await say('sdk.workshop.dlc.lists()')).some((x) => x.startsWith('error:') && x.includes('sdk.workshop.dlc.lists does not exist')));
+  for (const item of CONTRACT.unreleased.filter((x) => x.startsWith('method:'))) {
+    const name = `sdk.${item.slice('method:'.length)}`;
+    const found = await say(`${name}('a'); ${name}('a')`);
+    assert.equal(found.length, 1, name);
+    assert.ok(found[0].startsWith('warn') && found[0].includes(`${name} is not open yet`), found[0]);
+  }
+});

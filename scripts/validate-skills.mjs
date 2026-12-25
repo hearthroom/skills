@@ -50,10 +50,10 @@ async function walk(dir) {
 }
 
 function frontmatter(text) {
-  const m = /^---\n([\s\S]*?)\n---\n/.exec(text);
+  const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(text);
   if (!m) return null;
   const fields = {};
-  for (const line of m[1].split('\n')) {
+  for (const line of m[1].split(/\r?\n/)) {
     const at = line.indexOf(':');
     if (at > 0) fields[line.slice(0, at).trim()] = line.slice(at + 1).trim();
   }

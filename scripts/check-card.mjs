@@ -33,7 +33,7 @@ function compile(find) {
   try { return { regex: new RegExp(sf.source, flags) }; } catch (e) { return { error: `invalid pattern: ${e.message}` }; }
 }
 
-const SDK_CAP = /\bsdk\.([a-zA-Z]+)(?:\.([a-zA-Z]+))?/g;
+const SDK_CAP = /\bsdk\.([a-zA-Z]+)(?:\.([a-zA-Z]+))?(?:\.([a-zA-Z]+))?/g;
 const SDK_ON = /\bsdk\.on\(\s*(['"`])([^'"`]+)\1/g;
 const HR_ON = /\bHR\.on\(\s*(['"`])([^'"`]+)\1/g;
 
@@ -45,10 +45,19 @@ function scanScript(code, where, out, module = false) {
   const keys = new Set(CONTRACT.sdk.keys);
   // values read off sdk.share (enabled, context, audience, poll) are not capabilities you call
   for (const p of CONTRACT.sdk.share?.properties ?? []) caps.add(`share.${p}`);
+  const early = new Set();
   for (const m of code.matchAll(SDK_CAP)) {
-    const key = m[1], method = m[2];
+    const key = m[1];
+    let method = m[2];
+    const name = m.slice(1).filter(Boolean).join('.');
+    if ((CONTRACT.unreleased ?? []).includes(`method:${name}`) && !early.has(name)) { early.add(name); out.warn(where, `sdk.${name} is not open yet; the card has to work without it`); }
     if (key === 'on' || key === 'version') continue;
     if (!keys.has(key)) { out.error(where, `sdk.${key} does not exist on the sandbox page (keys: ${CONTRACT.sdk.keys.join(', ')})`); continue; }
+    // Some capabilities are nested one level deeper, such as workshop.dlc.list.
+    if (method && [...caps].some((c) => c.startsWith(`${key}.${method}.`))) {
+      if (!m[3] || caps.has(`${key}.${method}.${m[3]}`)) continue;
+      method += `.${m[3]}`;
+    }
     if (method && !caps.has(`${key}.${method}`)) out.error(where, `sdk.${key}.${method} does not exist; a misspelled capability never runs and never errors`);
   }
   for (const m of literalMatches(SDK_ON)) {

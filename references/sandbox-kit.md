@@ -4,8 +4,8 @@ Use this reference when a card needs a status panel, a theme, a settings
 drawer, pinned values or choice buttons on the sandbox chat page, and when a
 sandbox script misbehaves. The method here is what `assets/sandbox-kit/`
 implements; its manual is `assets/sandbox-kit/README.md`. Every platform
-fact comes from `platform-facts.md` (sandbox section) and from the generated
-contract `scripts/sandbox-contract.json`.
+fact comes from the Stage API (`platform-facts.md`, Chat pages) and from the
+generated contract `scripts/sandbox-contract.json`.
 
 ## When not to use the kit
 
@@ -36,14 +36,13 @@ are starting points, not looks.
 
 1. **The function bar is static.** `mountTrigger` is rendered once when the
    page loads from its own text; the rules run over that text, never over a
-   reply; a `<script>` in it is dropped and an `<img onerror>` boot runs
-   (facts sheet, Vocabulary). Anything in the bar that must change with the
-   conversation is changed by a rule script. Trigger words in the bar exist
+   reply. Put scripts in a rule: only an `<img onerror>` boot runs in the bar
+   everywhere. What must change with the conversation is changed by a rule script. Trigger words in the bar exist
    to create `[data-slot="statusbar"]` and to let rules expand them once.
 2. **Scripts run before the DOM, once per card, and `ready` is never replayed.**
    The first screen must be drawn from `message:mount` and `message:done`,
-   which are replayed to late subscribers (see facts for virtualisation).
-   `ready` is not a history/state completion barrier (see platform facts);
+   which are replayed to late subscribers (Stage API topic `messages`).
+   `ready` is not a history/state completion barrier (Stage API topic `lifecycle`);
    a first-run animation must not treat later replays as a new turn.
 3. **There is no `sdk.off`, and the editor preview re-runs every script on
    each edit.** Every boot is re-entrant: tear down what the previous run
@@ -141,9 +140,10 @@ while the model writes shows a toast instead of sending.
 
 - Tokens: the preset defines `--hr-*` on `[data-chat="root"][data-theme=dark]`
   and `[…][data-theme=light]`. An unlayered author stylesheet beats the
-  shell's `@layer lt-base` (facts sheet), so no `!important` is needed. With
+  shell's `@layer lt-base` (Stage API topic `styles`), so it needs no `!important`. With
   `retheme` on, the platform's `--chat-*` variables are mapped to the same
-  tokens, so bubbles, composer and modals follow the preset.
+  tokens, so the author stage, the status panel, the choice buttons and dialogs
+  follow the preset. Colour bubbles and the input area with `--lt-canvas-*`.
 - Both sides, always. A card in MMD format is locked to dark by the platform
   and never sees `theme:change`; a card in tavern format follows the player.
   The kit draws correctly on either, so write both.
@@ -212,13 +212,13 @@ while the model writes shows a toast instead of sending.
 | `data-*` attributes on your own elements | gone after the sanitizer; selectors never match |
 | `on*` inside `<svg>` | the icon button does nothing |
 | reading `sdk.save` without `try` | the whole script dies with HOST_DENIED when the saves could not load |
-| growing data (per-turn snapshots, logs) in the kit's one store bundle | after a few dozen turns the bundle passes 64 KiB, every write is refused with INVALID_ARGS (the kit only warns), and settings, read marks and snapshots stop persisting; give growing data its own keys, cap each by bytes, keep the bundle for small settings |
+| growing data (per-turn snapshots, logs) in the kit's one store bundle | all values of the card share 1 MiB; once the bundle has grown past it, every write is refused with INVALID_ARGS (the kit only warns), and settings, read marks and snapshots stop persisting; give growing data its own keys, cap each by bytes, keep the bundle for small settings |
 | saving progress only on `dispose` | lost: the host stops listening first; write when the state changes, flush on `back` and `visibilitychange` |
 | a pattern that can match the empty string | the rule is rolled back; the marker stays visible |
 | a rule that hides a reply marker, while the page adds the same marker to the player's line | the player's bubble loses the tag too, or draws it as a broken panel; give the rule `targets: ["ai"]`, or turn the tag into a small chip with an earlier rule |
 | a replacement larger than 256 KiB and no larger than 512 KiB | the local checks and kit build warn because it may slow down play; the warning does not fail the check or build; consider splitting the rule into smaller rules |
 | a replacement over 512 KiB (UTF-8; CJK comments cost three bytes) | the push is refused |
-| one `sdk.save` key per setting | RATE_LIMITED after twenty writes a minute; the eleventh key fails |
+| one `sdk.save` key per setting | RATE_LIMITED when many are written together; the eleventh key fails |
 | a path built as `"assets/" + id` | the file is never uploaded |
 | `{{random:a|b}}` | the literal text; the engine wants `{{random:a::b}}` |
 | a block the model is never told to write | the panel shows on the opening and never again |

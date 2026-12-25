@@ -132,7 +132,7 @@
   HR.act = function (action) { try { return sdk.generation && typeof sdk.generation.act === 'function' ? sdk.generation.act(action) : Promise.reject(new Error('NOT_SUPPORTED')); } catch (e) { return Promise.reject(e); } };
 
   /* ---------- store: one durable bundle per card (save → cache → memory) ----------
-     save.* is cross-device but limited (10 keys, 64 KiB each) and rate limited (20 writes a
+     save.* is cross-device but limited (10 keys, 1 MiB in all) and rate limited (60 writes a
      minute), so everything the kit persists goes into ONE key, merged and written at most
      once per 800 ms. Reads before saves are loaded throw HOST_DENIED: fall back silently. */
   var store = HR.store = { key: 'hr', mem: null, dirty: false, timer: null, available: null };

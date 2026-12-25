@@ -62,12 +62,12 @@ consumes `<scene>` works, a script that looks for it later does not.
 - New cards default to the sandbox page. Use it whenever the card has scripts,
   a status panel that reads message state, sidebars, saves across devices, or
   a restyled screen. The author API (`sdk`, `[data-chat]` nodes, `--chat-*`
-  variables, events) is in the facts sheet.
+  variables, events) is the Stage API (`platform-facts.md`, Chat pages).
 - Use the classic page only for an existing card that misbehaves in the
   sandbox. On the classic page the sandbox API does not exist.
 - `cardFormat` matters for themes: `mmd` (the default) locks the card to the
   dark theme and never receives `theme:change`; `tavern` and `fengyue` follow
-  the player's light or dark setting (facts sheet).
+  the player's light or dark setting (Stage API topic `card-formats`).
 - Put Fengyue CSS in `card.css`, where selectors map automatically.
   Display rules can override it and keep their original format and saved
   settings. Authors do not choose a source (facts sheet).
@@ -88,7 +88,7 @@ consumes `<scene>` works, a script that looks for it later does not.
    second copy in the function bar.
 5. A full-page card hides the site's save list: give players saves in the
    card's own screen on `sdk.archive` (server-side, across devices, the
-   site's limit; `platform-facts.md`), confirmed in the card's own tap, each
+   Stage API topic `archives` for the limit), confirmed in the card's own tap, each
    save titled from the state block. Players fill the slots fast: offer a
    name field, rename and delete (two taps) as well as load.
 

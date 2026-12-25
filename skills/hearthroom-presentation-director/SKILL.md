@@ -15,12 +15,12 @@ card's own call; what it must do for the story is decided here.
 ## Required references
 
 Read `../../references/presentation-design.md` (Story first, the five jobs
-of UI, the packet) and the display rules, chat pages and HTML sections of
-`../../references/platform-facts.md`. Read `../../references/sandbox-kit.md`
-when a panel, choices, a theme or a drawer is on the table, and
-`../../references/full-page-layouts.md` only when the card covers the whole
-page. Read `../../references/generated-music.md` when the card composes
-its own music.
+of UI, the packet) and the Stage API topics `rules`, `styles` and `layout`
+(`../../references/platform-facts.md`, Chat pages). Read
+`../../references/sandbox-kit.md` when a panel, choices, a theme or a drawer
+is on the table, and `../../references/full-page-layouts.md` only when the
+card covers the whole page. Read `../../references/generated-music.md` when
+the card composes its own music.
 
 ## Workflow
 

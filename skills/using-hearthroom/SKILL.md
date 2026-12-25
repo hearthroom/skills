@@ -11,12 +11,11 @@ mould: the packets list decisions, never answers, and a card that could be
 produced by filling them in is not good enough. This skill routes; pick the
 narrowest skill and load only it and the references it asks for.
 
-Start from `../../references/platform-facts.md` for fields, limits, Lorebook
-behaviour, display rules, chat pages and CLI commands.
-
 ## Required references
 
-Read `../../references/platform-facts.md` once per session. Read
+Read `../../references/platform-facts.md` once per session for fields, limits,
+Lorebook behaviour and CLI commands. Before writing rules, CSS or scripts, read
+the Stage API topics its "Chat pages" names. Read
 `../../references/cli-workflow.md` only before the first CLI command.
 
 ## Route
@@ -116,7 +115,7 @@ point here.
 When a skill or reference here was wrong, missing something, or only taught
 you the hard way, improve the toolkit as well as the card. Read
 `../../references/writing-skills.md` before you edit: a platform fact goes in
-`platform-facts.md` once the chat page's source confirms it, one card's recipe
+`platform-facts.md` once the documentation or a test confirms it, one card's recipe
 stays in that card's `README.md`, and a lesson for every card is a sentence in
 the file that owns the topic. `../../SCOPE.md` lists ideas already turned
 down. Then run `npm run validate` and `npm test`, commit with the toolkit

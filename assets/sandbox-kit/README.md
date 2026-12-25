@@ -164,7 +164,7 @@ from extra markers.
   the pinned bar is one line of at most three values; the dock shows settings and your panes.
 - Write `data-theme`. Dark or light is the platform's; a card in MMD format is locked to dark
   and never receives `theme:change`.
-- Fetch anything. The sandbox page cannot.
+- Fetch data from other sites. A script can read files of the card's media library only.
 - Break the read. Every element falls back to readable text when parsing fails or a script
   dies; a raw block is shown as text, never hidden.
 

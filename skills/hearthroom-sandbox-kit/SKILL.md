@@ -15,15 +15,15 @@ starting point, not a ceiling: anything the card needs beyond it goes into
 
 ## Required references
 
-Read `../../references/sandbox-kit.md` (the method), the sandbox section of
-`../../references/platform-facts.md`, and `../../assets/sandbox-kit/README.md`
-(the manual: block protocol, config, runtime API). The generated contract
-`../../scripts/sandbox-contract.json` lists every capability, event, node,
-variable and limit; cite it rather than memory. When neither explains a
-misbehaviour, the chat page is open source: `platform-facts.md`, "Where
-these facts come from", names the files and the cautions. For export, sharing
-or clipboard actions, read "Image sharing and clipboard writes" there and
-verify a real player click on the target device.
+Read `../../references/sandbox-kit.md` (the method) and
+`../../assets/sandbox-kit/README.md` (the manual: block protocol, config,
+runtime API). For every `sdk` call, event, element name, variable and limit,
+read the Stage API topic that covers it; `../../references/platform-facts.md`,
+"Chat pages", lists the topics and where to read them. Cite it rather than
+memory. When it does not explain a misbehaviour, turn on the debug panel
+(topic `scripts`) and report the behaviour as undocumented. For sound,
+sharing or clipboard actions, read topic `scripts` too and verify a real
+player click on the target device.
 
 ## Workflow
 

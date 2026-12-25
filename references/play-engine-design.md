@@ -100,7 +100,7 @@ feelings, courage, loyalty, consent, memories or future action. Avoid a bare
 
 Choices are drafts, not a menu. On the sandbox page a tap puts the line into
 the composer (`sdk.input.set(text)` then `sdk.input.focus()`,
-`platform-facts.md`) so the player can edit before sending; only a one-tap
+Stage API topic `input`) so the player can edit before sending; only a one-tap
 default start may send directly, inside the click handler with no `await`.
 Typed free text must always be handled as well as any button.
 
@@ -131,8 +131,8 @@ Engine data the model must obey, not merely colour it may use:
 When a card wants dice or any other draw, let the page own it: draw on the
 player's tap and send the result inside the player's own message, so the model
 narrates an outcome it was handed. Weak models asked to roll invent rolls or
-drop the result line. Send inside the click handler (`platform-facts.md` on
-gestures); the result still reads as plain text with the screen off.
+drop the result line. Send inside the click handler (Stage API topic
+`messages`); the result still reads as plain text with the screen off.
 
 The same goes for any turn the player triggers by protocol, such as declaring
 an ending: the page adds the instruction to the player's message rather than

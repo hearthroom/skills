@@ -15,8 +15,7 @@ not card content to copy. Each run should produce a fresh original card.
 4. `hearthroom card push <dir> --validate --json`; fix `blockers`, read
    `warnings` and `suggestedFixes`.
 5. `hearthroom card render <dir> --json`; fix rolled-back rules and look at
-   the screen in the offline preview when the chat page's repository is
-   available, or at the play page link when a browser is.
+   the screen in the offline preview (`hearthroom card preview`), or at the play page link when a browser is.
 6. If play cost is acceptable, run the probes as 10–20-turn conversations on
    a weak model and a strong model, each started with
    `hearthroom play <dir> --new-session -m "…" --allow-spend --json`.

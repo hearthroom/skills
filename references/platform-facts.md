@@ -1,7 +1,7 @@
 # Hearthroom platform facts
 
-Every platform claim in this toolkit comes from this page or a contract it
-links to. If a fact is absent from those references, say "not documented".
+Every platform claim in this toolkit comes from this page, the Stage API
+([Chat pages](#chat-pages)) or a contract they link to. If a fact is absent from those references, say "not documented".
 See also [author recall details](cli-workflow.md#author-lorebook-recall-details). The community
 site's card authoring guide (`https://sukisuki.ai/en/guide.md`, the Markdown of
 `/guide`; `/guide.md` and `/<locale>/guide.md` for other languages) and the CLI manual
@@ -11,7 +11,9 @@ site's card authoring guide (`https://sukisuki.ai/en/guide.md`, the Markdown of
 
 The [public Hearthroom sandbox contract](https://github.com/hearthroom/hearthroom/blob/main/web/public/contracts/sandbox-contract.json)
 describes the pinned Stage version. This toolkit keeps a copy in
-`scripts/sandbox-contract.json`. For author-facing details, use the contract,
+`scripts/sandbox-contract.json`. Names in its `unreleased` list, such as
+multiplayer rooms (`sdk.room`), are not open yet: do not build a card on them or
+promise them to players. For author-facing details, use the contract,
 the card authoring guide and the CLI manual. Report uncovered behavior as
 undocumented. Use `hearthroom card check` and `hearthroom card preview` to
 confirm a specific card. Host replies and shell previews follow different
@@ -33,38 +35,54 @@ platform slots, SillyTavern import, CLI editing and Preset Library sharing.
 
 ## Card tools
 
-`card.json` may declare `tools:[{name,description,schema}]`. Omit to preserve a stored declaration; `[]` clears. Push/pull and local CLI checks retain it for owned and trial cards. Definitions remain author-private; neither `hello.card`, public card details nor presentation assets expose tool descriptions or schemas.
+A card tool makes the AI answer with checked arguments the card's script can act
+on. How to declare one, ask for it and read the result: Stage API topic `tools`
+([where to read it](#chat-pages)). What the CLI and the model add:
 
-A new sandbox SDK exposes `sdk.message.capabilities()` → `{tools:boolean}`. Feature-detect it before `sdk.message.send(text,{tool:'report_turn'})`: old JavaScript SDKs may ignore extra arguments. The flag says the SDK supports tools, not that the current model does. Before sending, read `sdk.model.get().capabilities` and select a tool only when both `tools` and `forcedTools` are `supported`; re-read on `model:change`, including capability-only changes. `unknown` means no matching measurement for the selected lane and thinking setting. Treat missing fields, `unknown` and `unsupported` as a reason to offer ordinary text, without starting another paid call. Ordinary text still has its normal usage charge. No option means ordinary text; a turn selects one declared name and cannot overwrite its schema. Effective Agent/world mode plus a tool, or an unknown name, is refused before spending. If this lane has not been verified to support forced tool calls, the turn runs as ordinary text on the same model and returns `toolCall:null` with `reason:'unsupported'`. The server never switches model or supplier silently.
-
-One model call may return prose and a tool call, or only a tool call. Prose follows the player's streaming preference; arguments arrive only at terminal completion. Terminal `message:new`/`message:mount`/`message:done` payloads and `sdk.history.list({content:true})` may include `toolCall:{name,args,valid,error?}`; valid args are an object, invalid args an inert raw string. Do not evaluate or render raw args as HTML. The send Promise resolves once the server accepts the turn, not at the model's terminal completion. A send the server refuses before the turn starts rejects with an error code instead (for example `INSUFFICIENT`, or `CONTEXT_UNAVAILABLE` when `from` names a context that is hidden or not created yet); nothing was sent or charged, so handle it rather than waiting for `message:done`. Missing calls, multiple calls and interruptions return null with a fixed reason. For an unavailable model lane on a main turn, read `message:done.reasonCode === "service_unavailable"`. That payload also has `toolCall: null` and `reason: "interrupted"` for existing cards. An ordinary interruption has `reason: "interrupted"` and no `reasonCode`. If a main tool reply hits the output limit, `message:done` and `sdk.history.list({content:true})` carry `reasonCode: "output_limit"`, `reason: "interrupted"`, `toolCall: null`, and any partial `content`. Apply game actions only from a valid tool call. The event can have empty `content`. If the unsupported tool’s text fallback encounters the outage, `reason` remains `"unsupported"`. There is no execution loop, tool-result feedback or automatic retry; the card executes its own decision and writes any outcome into next-turn text.
-
-The root-object JSON Schema 2020-12 subset supports types, properties/required/additionalProperties/propertyNames, enum/const, bounds, anyOf/oneOf/allOf and local `$defs`/`$ref`; no remote/cyclic references, unknown keywords or duplicate keys. Limits: 16 tools, names `^[A-Za-z][A-Za-z0-9_]{0,63}$`, description 2 KiB, schema 32 KiB/depth32 each, declarations128 KiB, arguments64 KiB; a number in arguments or a schema is at most 64 characters with its exponent in float64 range. Platform names `submit_reply`, `write_draft`, `finish_preparation`, `record_format_notes` are reserved. Game legality, costs and turn settlement remain the card's work; dynamic per-turn schemas are unavailable.
-
-A tool-only output counts as one AI message. `data-lt-reply="tool-only"` marks its retained row; the empty avatar/name/bubble is folded by the platform layer while each row keeps its menu and only the latest keeps regeneration. Invalid data is not displayed by the platform. Reload, late subscriptions and virtualization retain results; content=false history never returns arguments. Manual prose editing clears the result; regeneration replaces or restores it, forks preserve it and rollback/deletion/reset follow the message. Same-shell scripts already share message access; no script-level isolation is promised.
-
-CLI: `hearthroom play ./my-card -m "Choose a move." --tool report_turn --agent off --allow-spend --json`. Fixed-turn price remains one price per turn, dynamic price uses full usage including arguments; invalid results do not erase real usage. Existing Stop/system-failure exemptions remain. Model-list API variant `capabilities` fields `tools`, `forcedTools`, `jsonSchema` and `imageInput` are measured supported/unsupported/unknown, with per-thinking-depth projections. Strict native response format and image input are separate end-to-end capabilities; Agent eligibility stays separate. An old Provider is rejected before the CLI sends a selected tool. External clients use the CLI plus skills.
-
+- `card.json` declares `tools:[{name,description,schema}]`. Omit the field to keep
+  the stored declaration; `[]` clears it. Push, pull and local checks keep it for
+  owned and trial cards. Definitions are readable only by the author.
+- `unknown` in the model's `capabilities` means nobody measured the selected line
+  and thinking setting; it does not mean unsupported. The server never switches
+  model or supplier silently.
+- There is no execution loop and no tool result sent back to the model. The card
+  carries out its own decision and puts the outcome into the next message.
+- A reply that holds only a tool call counts as one AI message. The page folds its
+  empty bubble and keeps the menu of the row.
+- `hearthroom play ./my-card -m "Choose a move." --tool report_turn --agent off --allow-spend --json`
+  tries one turn. An invalid result is charged like any other: the tokens were used.
 
 ## Card contexts
 
-A context is a separate model conversation a card declares next to the chat itself (`main`): its own history, private preset, Lorebooks, tools and, optionally, model family. Use one when a part of the card must reason only from what it is given (one faction, one character, a rules referee) or must answer in its own format. The player's chat page shows each context the card has used as a tab beside `main` (the main tab's player-facing name is "主對話" in Traditional Chinese); a context's output never enters `main` unless the card's script sends it there. A provider enables the feature as a whole. Until it does, `hearthroom card push` refuses contexts and `sdk.capabilities().contexts` is false (negotiation and the `NOT_SUPPORTED` rule are under "Negotiated contexts" below). Only sandbox pages have `sdk.context`; classic pages do not. This feature has no tool-protocol server, because the provider offers no such transport: external agents use the CLI and these skills.
+A context is a separate model conversation a card declares next to the chat itself
+(`main`), for a part of the card that must reason only from what it is given or must
+answer in its own format. Stage API topics ([where to read them](#chat-pages)):
+`contexts` for declaring and running them, `context-models` for the model, estimates
+and batches, `channel` for one event stream that several seats read. Only sandbox
+pages have `sdk.context`.
+
+This section holds what those topics leave out.
 
 **Declaring.** `contexts/<id>.json` plus a preset file beside it; the CLI sends the preset document, never a path, and pushes it with the card version. `id` is 1–64 ASCII letters, digits, `_` or `-` and not `main`; `name` is the tab title the player sees (1–100 characters, best under 16); a card declares at most 32 contexts. The card folder guide (`https://cli.hearthroom.club/llms-full.txt`, "contexts/ and named Lorebooks") has the field table. In short: `preset` (required), `tools`, `worldbooks`, `playerLore` (`deny`/`allow`), `history`, `assembly`, `include`, `stream`, `model.family`, `model.prefer` (1–5 `modelId` or series names from `hearthroom models --author`, never provider lanes; card-level `card.json` `model.prefer` sets the card default for main chat and inheriting contexts, while context-level `model.prefer` overrides only that context; a player's host-panel choice overrides all following contexts while preserving explicit per-context `sdk.context.setModel` choices; tool capability is enforced only when a call actually carries tools), `playerPersona`, `input` (a JSON Schema in the card tools subset, up to 64 KiB, with cost caps: at most 1,024 regular-expression instructions in total, 32 non-string `enum`/`const` values, 1,024 string `enum` values, and schema nodes plus `required` keys within min(256, 768 ÷ `maxBytes` in KiB), so 48 at 16 KiB and 12 at 64 KiB; anything over is rejected at push), `contextBudget`, `maxOutputTokens`, `maxChargePerCall`, `thinking`, `voice`, `visible`. `thinking: "off"` runs without thinking on models that can turn it off (faster, the whole `maxOutputTokens` goes to the reply); a model that decides for itself keeps thinking and gets room on top of `maxOutputTokens`, and a context with tools keeps the default unless forced tool calls were measured with thinking off; `default` or omitted keeps the model's setting. `voice` picks the platform-owned voice guide injected into the cache-stable pre-history prefix (counted in preflight/quotes, never stored in presets or pulled files; put `{{voiceSlot}}` in the preset to choose placement, or omit it for the default pre-history slot; expands empty for `"none"` or when the preset declares `{{writingStyleSlot}}`): `"dialogue"` (default when omitted) for natural spoken lines/quips/verdicts without altering JSON or tool parameters, `"narrative"` to reuse `main`'s default writing guide, or `"none"` for pure compute/JSON with zero voice tokens. The preset is a complete copy of the custom preset feature, the same document with the same node placement (insertion by depth inside the history is not supported, as in a custom preset): the history marker is where the context's history goes and the new input sits at the latest-message position after it. Segments with per-call macros and `include` text are placed after the history, so keep what repeats at the top; the platform keeps a context's prefix cache stable only when it assembles the history. The platform adds its language rules and safety text, which cannot be removed, and by default restores the player's persona. `playerPersona: "omit"` leaves the persona out and keeps only the player's name; the safety text cannot be turned off. What the player's own settings add to `main` (response preferences, standing instructions, notebook, card values, custom system prompt) never enters a context; pass what a context needs as `vars`. Push rejects fixed material plus `maxOutputTokens` above the declared `contextBudget`, using `64000` for that check when the field is omitted. A declared `contextBudget` sets the seat budget when the player has no tier and caps any tier they select. Omit it to allow the full selected tier or the main-chat default when the player has no tier. Explicit `contextBudget: 0` is invalid. An omitted field stays omitted on save and readback. Previously saved values stay in effect until the author saves a new declaration. Push first runs the author-only `POST /open/v1/role/context-preflight` (`role.write`), which returns each context's compiled fixed-prefix size and provider-estimated credits before anything is written; the CLI never prices locally.
 
-**Running.** `sdk.context.run(id, vars, opts)` resolves when the call ends with `{callId, status, text, toolCall?, reason?, reasonCode?, charged, settled, inputTokens?, cachedTokens?, blankReply?}`; `status` is `complete`, `interrupted`, `stopped`, `failed`, `moderated` or `discarded`, and `inputTokens`/`cachedTokens` are optional non-negative integers present only when the server reports token usage. Only a refusal before spending rejects. A model lane that becomes unavailable after admission resolves with `reason: 'service_unavailable'` and `toolCall: null`; the same reason is available in replay and the assistant entry. When a context tool reply with partial prose hits its output limit, the run result has `status: "interrupted"`, `reason: "interrupted"`, `reasonCode: "output_limit"` and `toolCall: null` together. The assistant entry preserves both reason fields. Use the returned `text` as partial prose. The script can run later steps that accept this partial text while the batch remains open and funded. Call `batch.close` when finished to release the unused reserve. When a forced tool call ends without invoking the required tool, the run result has `status: "failed"`, `toolCall: null`, `reason: "missing"` (no call, plain prose or a different tool) or `"multiple_calls"` (multiple tool calls), `reasonCode: "forced_tool_missing"` and `charged: 0`; replay and the assistant entry carry the same reason fields. One exception: when the context does not set `stream: true` and the whole reply is exactly the chosen tool's arguments as JSON, optionally in one code fence, it is taken as the tool call: `status: "complete"`, a valid `toolCall`, empty `text` and the normal charge. The tool's schema must have a required field and the reply may use only declared top-level fields. When the request carried several tools, only `{"name": <tool>, "arguments": {…}}` is taken. For the main turn, use `message:done.reasonCode` as described under Card tools. Use `charged` and `settled` to read the cost, and a new idempotency key for a new attempt. A reply of only spaces or line breaks counts as no text and ends `failed` (`interrupted` when the model only thought). When the model ends normally without writing any text or calling a tool, the settled result also carries `blankReply: {free, remaining, resetsAt}`: `free: true` means the blank reply itself was not charged (`charged` can still be above 0 when a recap ran before the call), and `remaining` is how many such replies are still free for the player that day when this one settled. `resetsAt` (ISO time) is when the count starts over; after it, show only whether this reply was charged. Each player gets a few free ones a day (days start at 04:00 UTC+8), shared between the main chat and context calls; later ones are charged as usual. A context call that ends with `reasonCode: "forced_tool_missing"` is already free, so it carries no `blankReply` and uses none of these. The field is absent for every other outcome, so treat a missing value as unknown and show nothing. Options: `instance` (a short key; each instance has its own history and memory, up to 64 per declaration and 256 per conversation), `label` (≤24 characters, set when the instance is created), `worldbooks` (a subset of the declared books, fixed at creation; a different list later is `CONFLICT`), `batch`, `messages`, `tool`, `idempotencyKey`, `onDelta` and `signal`. Streaming deltas arrive only when the declaration sets `stream: true`. One call per instance runs at a time (`BUSY`); `main` and other instances run in parallel, up to a platform limit (default 16). The page shows a bubble with the number of calls in progress. When its timing or number would give the story away (hidden roles, a night phase) and `sdk.capabilities().runningBubble` is true, `sdk.context.showRunning(false)` hides it and `true` brings it back; without the capability it is `NOT_SUPPORTED`. A reload shows it again, so declare it each time the card starts. Then put a stop control of the card's own on screen, and keep it there for the whole secret phase: one that appears only during a call gives away the same thing. Players can always stop everything from the card activity records in the chat's More menu, charges and records stay visible, and the bubble still appears while the platform pauses the card (`PAUSED`). `sdk.context.stop`, `list` (the context's recorded entries, each with `status`, `charged` and `settled`: `interrupted` means the model wrote part of the reply and `charged` covers what it used, `failed` means no reply), `instances`, `truncate`, `models` (`{models, selected, selectedThinkingDepth, selectedThinkingDepthLabel, selectedContextTier, contextTokens}`; each model `{id, name, lane?, family?, series?, vendor?, contextOptions?, contextTokens?}`. An entry in `contextOptions` gives `{value, tokens, label}`. Check for that field before showing tiers. The top-level `contextTokens` applies to the selected model and is `0` when following the chat), `setModel(id, modelId, {thinkingDepth?, contextTier?})` and `pickModel` complete the set. No call lists declarations, presets, Lorebooks or tools, and an unknown id, a disabled source and a denied call all return the same `CONTEXT_UNAVAILABLE`.
+**Limits of what a context hides.** `visible: false` hides the tab's content and its
+export; it is not secrecy. The card's own script reads the recorded outputs, and a
+player with browser developer tools can too. Declarations, presets and Lorebook
+entries cannot be read from the player's page, but prompt injection can try to draw
+private material out of any model. Keep high-value private material out of a context
+with `playerLore: "allow"`.
 
-**History and assembly.** `history`: `append` keeps a growing history the platform compacts automatically; `none` makes every call independent; `window` keeps recent turns and drops older ones in one large step without summarizing; `{from:"channel", select:{audience, kinds?}, render, fold?:{marker}}` (platform assembly only, never compacted) builds the history from the card's shared event stream, so several seats follow one game while each sees only events whose `audience` shares a tag with its `select.audience` (details under "Shared event stream" in `https://cli.hearthroom.club/llms-full.txt`). `assembly: "platform"` is the default. `assembly: "client"` (CLI pushes only) makes the script send `messages` on every `run`: 1–1,000 `user`/`assistant` entries, 1 MiB, the last a non-empty `user`; nothing is compacted, and a request that does not fit is refused before spending. A context's `include` reads another context's or `main`'s visible dialogue text only (`{from:"main",turns:N}` or `{from:"<id>",instance?,entries:N}`), never its preset, Lorebooks or summaries. `main.assembly: "client"` in `card.json` does the same for the chat itself: the script registers `sdk.main.onCompose` and returns the round's `messages`; regeneration reuses the frozen messages, there is no Continue, Agent and world modes are refused, and prefix-cache stability is then the script's job.
+**Billing.** A context call is priced and settled like a main turn on the same model,
+and an off-peak price fixed at admission applies to it. A call that is silent for
+2 minutes is stopped. Compaction a context triggers is charged at the standard rate.
 
-**Tools and models.** A context may reference only card tools declared by the same source (the card's own, or the DLC's). A `run` may select one with `tool`; a context with one declared tool uses it by default. With several declared, a line and thinking setting measured to support `forcedTools` receives all of them in one fixed order, whatever order you list, so changing `tool` between calls keeps the cached prefix; a line that cannot force a named tool among several receives only the chosen one, and changing `tool` there misses the cache. Read `sdk.model.get().capabilities` first and select a tool only when `tools` and `forcedTools` are both `supported`; otherwise run ordinary text. `unknown` means no measurement for the selected line and thinking setting. A declaration's `model.family` limits the choice to one public family; the player's current model is used otherwise. When `sdk.capabilities().modelPicker` is true, `sdk.context.pickModel(id)` called from a click opens the player's own model picker for that context (the chat picker's groups, lines, reasoning depth, available context sizes and prices, limited to the lines the context allows; outside a click `UNAUTHORIZED`, a second one while open `BUSY`); the platform saves the choice and resolves `{model, name, lane, thinkingDepth, thinkingDepthLabel, contextTier, contextTokens}` (`thinkingDepthLabel` is the localized label, `contextTier` is the saved tier or `0` when unset, and `contextTokens` is the effective size or `0` when following the chat), `model: null` when the player chooses the "same as chat model" row (the choice is cleared; a model picked from the list returns its id even when the chat uses it), or `null` on cancel. Without it (older pages, `hearthroom preview`) it is `NOT_SUPPORTED`: draw a list with `models`/`setModel`. A reasoning depth saved with the model replaces the declaration's `thinking` for that context. An omitted or empty depth uses the declaration. `contextTier` takes a value from that model's `contextOptions`, or `100` to request the highest tier subject to the card's limits. A positive tier requires an explicit model. Passing `0` or omitting `contextTier` clears any saved tier. Options are capped by `contextBudget`, deduplicated and filtered by `maxChargePerCall`, with tiers at or below the unset seat budget retained. Saving a tier above the spend limit rejects with `CHARGE_LIMIT`. A stored tier that is no longer offered is treated as unset. Read the model's `contextTokens` for its effective size. Tier options are absent with the feature off and empty for models without an input limit. `setModel(id, '')` clears model, depth and tier. The server never swaps model or supplier silently; an unsupported pairing is `MODEL_UNSUPPORTED`.
+**Pacing.** A burst from many seats may wait its turn and still succeed. A steady,
+abnormal rate pauses the conversation that caused it. Keep the last `seq` and read
+with `afterSeq` when a call ends or the player acts instead of rereading on a timer.
 
-**Cost.** `sdk.context.quote(id, vars, opts)` and `quoteMany(items)` (1–16) return `{model, expectedCharge, maxCharge, requestMaxCharge, compactionMaxCharge, generatedAt, expiresAt}` in whole credits without creating an instance or calling a model. `expectedCharge` prices the projected input and configured output budget at uncached rates before compaction (a local-assembly quote without messages uses the effective context budget), while `maxCharge` adds `compactionMaxCharge` to `requestMaxCharge` for batch funding (`batch.open`). The final charge follows actual usage, including any compaction that ran. `run` re-estimates before spending and returns `CHARGE_LIMIT` if the estimate passes `maxChargePerCall`. The platform requires no confirmation; do not show pre-turn upper-bound credit quotes or cap warnings to players before running a turn — let `run` execute directly (the backend enforces balance admission and returns `INSUFFICIENT` when credits are short, and actual settled charges remain visible in turn details/history). `batch.open({maxCharge, idempotencyKey?})` reserves one budget for several calls (`run` or `message.send` with `{batch}`); each draws from that reserve. A settled context call makes its unused reserve available for later calls in the same open batch. A main turn sent with `message.send(text, {batch})` also returns its unused reserve to the batch. Any unused reserve from its separate background memory job returns to the wallet. A shortfall returns `INSUFFICIENT`. `batch.close(batchId)` returns `{status: 'closing'|'closed', charged, settled}`, where `closing` means `charged` is not final yet. Later calls on a closed batch fail with `BATCH_CLOSED`. Quotes, `quoteMany` and `batch.open` together share one per-account limit (60 requests per minute by default); over it the server answers 429 with `Retry-After`, which the SDK reports as `RATE_LIMITED`. `quoteMany` counts one request per item (1–16) and is refused whole when the allowance is short; `batch.close` is not limited. Separately, the server watches how fast calls arrive: a steady, abnormal rate is logged, then pauses only the conversation that triggered it (`PAUSED`, with a retry delay); normal play and background calls are not capped by credit amount. The host reads the click gesture, not the script, and uses it for observation only. Compaction a context triggers is charged at the standard rate. Context calls are priced and settled like a main turn on the same model: an off-peak price applies to the quote and the call, fixed when the call is admitted; a clean finish with thinking but no answer ends `interrupted`; a reply the output limit cuts off before any text is free; a stop before any thinking or text appears is free, and a later one bills the input and the output written so far; a call that ends at its output limit bills reported output above it at the limit; a call silent for 2 minutes is stopped. A quote's `warnings` lists settings that will not apply as asked, such as `thinking_depth_unsupported` when the saved depth is not offered by the model. Pacing: All `sdk.context`, `sdk.channel` and `sdk.state` calls share the player's connection. A burst from many seats may wait its turn and still succeed; far more than play needs is refused with `RATE_LIMITED` and `err.data.retryAfter` (seconds), and a refused call did nothing. Wait that long before sending again, and never retry in a tight loop. Resend `run` with the same `idempotencyKey`, because a new key is a new, separately charged call. Keep the last `seq` and read with `afterSeq` when a call ends or the player acts instead of rereading everything on a timer, and reuse one `models` answer for seats with the same settings.
-
-**Getting a result into `main`.** Nothing is written back automatically. The script decides: `sdk.message.send(text, {as:"card", from:{context, instance?, source?}})` sends a player-role message to `main` that the page marks as sent by the card, with "@" and the context's name when `from` names one; `sdk.state.set(patch)` writes card values (≤16 KiB, same types and limits as card values; `BUSY` while `main` is generating); or the script passes the result as `vars` to another context. Showing a context's output as an AI message in `main` is not available.
-
-**Hidden contexts and privacy.** `visible: false` hides the tab's content and its export; call counts and credits stay visible to the player. It is not secrecy: the card's own script reads the recorded outputs, and a player with browser developer tools can too. Nothing in the player's page can read a declaration, preset, Lorebook name or entry, but every model output a player can see (a tab, or a message) is theirs to copy, and prompt injection can try to draw private material out of any model. Keep high-value private material out of any context with `playerLore: "allow"`.
-
-**Workshop.** An author's DLC may declare contexts bound to its own Lorebook entries and its own card tools; a player extension may not. Use `source: <workshopId>` from `sdk.workshop.list()` (kind `dlc`) in every `sdk.context` call and in `from`; omit it for the card itself. A DLC context runs only while that DLC is enabled in the conversation.
+**Workshop.** An author's DLC may declare contexts bound to its own Lorebook entries
+and card tools; a player extension may not. A DLC context runs only while that DLC is
+enabled in the conversation.
 
 ## Vocabulary
 
@@ -357,47 +375,8 @@ immutable published `version`. A 422 `rating_required` means answer the rating
 questionnaire and save `rating` and `ratingAnswers` before publishing. Saving an
 opening over 8,000 characters does not verify that it can publish.
 
-`sdk.workshop.list()` (classic: `window.stage.workshop.list()`) returns a Promise
-for `{items, openingSource}`. Enabled author DLC and showcased player extensions supply `workshopId`, resolved
-published `version`, `kind` and zero-based player `order` (gaps may occur). The
-opening source is `{kind: "base", index}`, `{kind: "workshop", workshopId,
-openingId}` or `null` (unknown). It records the selected opening even after its DLC
-stops applying. The identity projection omits private and universal extensions. Before a conversation starts
-it returns `{items: [], openingSource: null}`; switching conversations during a
-call requires reading again. This query uses no model credits.
-
-### Switching author DLC from the card
-
-`sdk.workshop.dlc` (classic: `window.stage.workshop.dlc`) lets a card show its
-author's published DLC and switch one after a player's click. Player extensions
-are not listed. The platform shows nothing, so the card tells the player what
-changed. Neither call uses model credits.
-
-`list()` returns `{items, canChange}`; `canChange` is false when signed out. Items
-have `workshopId`, `name`, `summary`, `coverUrl`, `rating`, `version`, `kinds`
-(`lore`, `display`, `opening`), `residentChars`, `enabled` (this conversation;
-`null` before one exists), `enabledForNew`, `loaded` (its display content is on
-this page), `defaultAttached` and `needsConfirmation`. Until an adult confirmation,
-the name, summary, cover and rating are empty.
-
-`set(workshopId, enabled, {beforeReload})` returns `{items, applied}`. During a
-conversation it changes only that conversation; before one, the player's setting
-for the card. `applied.lore` is `next_send`, `applied.opening` is `next_start` and
-`applied.display` is `reload` when that part changes, otherwise `none`.
-
-A DLC with display content reloads the card page once, on or off. Save the
-current screen in `beforeReload` (5 seconds) and restore it at startup; if it is
-missing, fails or times out, nothing changes. Lorebook-only and opening-only DLC
-do not reload. `sdk.context.run` returns `BUSY` until the switch and reload end.
-
-| Code | `data.reason` | Meaning |
-|---|---|---|
-| `UNAUTHORIZED` | `gesture`, `login`, `adult` | no click, signed out, or adult confirmation not completed |
-| `HOST_DENIED` | `reload` | `beforeReload` missing, failed or timed out |
-| `HOST_DENIED` | `default` | a default DLC cannot be turned off before the conversation starts |
-| `HOST_DENIED` | none | unsupported host, or the DLC is unavailable |
-| `BUSY` | `set`, `reply`, `calls` | another switch, a reply, or context results still arriving |
-| `NETWORK` | none | outcome unknown; read `list()` or send the same value again |
+A card's script can read which extensions are active, switch its author's DLC and
+switch Lorebook packages: Stage API topic `workshop` ([where to read it](#chat-pages)).
 
 ### Author DLC Lorebook packages
 
@@ -407,83 +386,24 @@ optional `description` (up to 24) and `defaultEnabled`. Assign a
 Lorebook entry with `worldbook[].packId`; an unassigned entry follows the DLC
 switch. Keep IDs when renaming. When deleting a pack, clear its entry bindings in the same draft update.
 
-After the conversation starts, `sdk.workshop.packs.get()` (classic:
-`window.stage.workshop.packs.get()`) returns `{version, items}` for active author
-DLC. Items contain `workshopId`, `canSwitch` and `packs` (`id`, `name`, `description?`,
-`enabled`, `defaultEnabled`, `residentChars`). Lorebook entry data stays private.
-When `canSwitch` is true, `packs.apply(version, [{workshopId, packId, enabled}])`
-accepts up to 10,000 changes. Larger batches return `INVALID_ARGS`. Changes are
-atomic, affect the next send and stay in the current conversation.
-Authors can also use both methods in their own editor-launched DLC draft trial.
-The draft supplies packages and permission. Read again after edits or `CONFLICT`.
-Keep the card playable on `HOST_DENIED`. `NETWORK` leaves the result unverified.
+Scripts read and switch packages with `sdk.workshop.packs` (Stage API topic `workshop`).
+Both methods also work in the author's own DLC draft trial, where the draft supplies
+the packages and the permission. Read again after edits or `CONFLICT`.
 
 ## Card styles and display rules
 
-`card.css` (the website's **Card styles**) is installed once per chat page,
-without a match. Its 512 KiB UTF-8 limit is measured after asset URL rewriting. For cards and trial cards, `opening.html` has a separate 100 MB limit.
-An empty file clears the stored CSS. It sits above platform
-defaults and theme, below display rules; use rules for overrides.
+Stage API topics ([where to read them](#chat-pages)): `styles` for `card.css` and the
+variables, `rules` for display rules, their limits and the HTML that survives,
+`card-formats` for `cardFormat` and imported cards. The facts below are about files,
+pushes and `card render`.
 
-### Common style variables
-
-Both chat pages use these variables on `.canvas-root` in `card.css`:
-
-| Appearance | Variable |
-|---|---|
-| AI bubble background | `--lt-canvas-bubble-ai-bg` |
-| Bubble text (shared by AI and player) | `--lt-canvas-bubble-fg` |
-| Player bubble background | `--lt-canvas-bubble-user-bg` |
-| Input field background | `--lt-canvas-composer-field-bg` |
-| Send button background | `--lt-canvas-send-bg` |
-| Accent colour | `--lt-canvas-accent` |
-| Font family (a CSS font-family list) | `--lt-canvas-font` |
-| Chat background | `--lt-canvas-bg` |
-
-```css
-.canvas-root {
-  --lt-canvas-bubble-ai-bg: #243447;
-  --lt-canvas-bubble-fg: #f2f2f5;
-  --lt-canvas-bubble-user-bg: #37465b;
-  --lt-canvas-composer-field-bg: #1e2938;
-  --lt-canvas-send-bg: #355a7c;
-  --lt-canvas-accent: #8fc9ff;
-  --lt-canvas-font: system-ui, sans-serif;
-  --lt-canvas-bg: #121b28;
-}
-```
-
-MMD variables (`--background-color`, `--primary-font-color`,
-`--input-background-color`) remain supported. Variables affect elements that
-use them; direct author CSS can take priority. `--chat-*` is sandbox-only.
-
-Every message's text, the player's lines as well as replies and the opening,
-passes through every enabled rule, in order, before display; the model never
-sees the result. A rule's `targets` (`ai`, `user`, `system`) limits it to those
-messages; without it a rule that hides a reply marker also rewrites the same
-text in a tag the page added to the player's line. Platform blocks
-(`[status]`, `[choices]`) are drawn in AI messages only.
-
-- `find`: a fixed string (literal, all occurrences) or `/pattern/flags`.
-  Flags `gimsuy`; `g` is always added. Leading and trailing backticks are stripped.
-- `replace`: any HTML, including `<style>` and `<script>`. `$1`…`$99` are
-  capture groups (a missing group stays literal); `$name` reads a key from a
-  first capture shaped `hp::85;;mood::shy`; `{{random:a::b}}`,
-  `{{random::a::b}}` and `{{random:a,b}}` pick one option without replacement
-  per occurrence (when `::` appears, commas stay literal; `\:` unescapes to
-  `:`). `{{user}}` and `{{char}}` expand first.
-- Chinese characters in `find` match both Traditional and Simplified forms.
-- A rule is rolled back, not partially applied, when its pattern is invalid
-  (`bad_regex`), can match the empty string (`empty_match`), its replacement
-  alone exceeds the budget (`replacement_alone`), the output would exceed
-  256 KB or four times the input (`volume`), or matching times out (`timeout`).
-- Relative media sources (`<img src="x">`) are neutralised to `data:,` so a
-  broken-image `onerror` boot still fires without hitting the site.
-- Limits: one replacement at most 512 KB (UTF-8 bytes; CJK comments cost three
-  each); the whole rule set at most 32 MB. The server measures after the push
-  turns each `assets/…` path into a full asset URL (about 70 bytes more each),
-  so `card check` reads low; keep a margin, strip comments, split big scripts:
-  in a sandbox every enabled rule's `<script>` runs once at install, matched or not.
+- `card.css` holds at most 512 KiB after asset URLs are rewritten; an empty file
+  clears the stored CSS. `opening.html` has a separate 100 MB limit.
+- MMD variables (`--background-color`, `--primary-font-color`,
+  `--input-background-color`) remain supported.
+- One rule holds at most 512 KiB and the whole set at most 32 MiB, in UTF-8 bytes: a
+  Chinese character costs three. The server measures after each `assets/…` path became
+  a full URL (about 70 bytes more each), so `card check` reads low. Keep a margin.
 - Large-replacement warning: a replacement larger than 256 KiB and no larger
   than 512 KiB may slow down play. The website lists the affected rules during
   import preview and saving; this warning does not block either action.
@@ -515,45 +435,11 @@ text in a tag the page added to the player's line. Platform blocks
   tag, so write `(?:</scene>)?` or stop at the next `<`. The page's Markdown
   pass can join the lines inside a marker into one line, so parse fields by
   key name (`hp=…`), not by line breaks.
-- `mountLayer`: `under`, `over` or `cover`. `cardFormat`: `mmd`, `tavern` or
-  `fengyue` (how `<style>` in rules is scoped by default).
-- Only `card.css` auto-maps Fengyue selectors (`#customized-answer-content`,
-  `#ai-chat-input`, `#ai-send-button`); other selectors stay as written,
-  including `.mes`. Authors do not choose a source.
-- Display-rule CSS keeps `cardFormat` scope: `.mes_text ` for `tavern`,
-  unchanged for other formats. Saved `cssDialect` and compiled style markers
-  take precedence; no automatic Fengyue selector mapping is added here.
 - Preserve `cssDialect` and `cardCssDialect`; the latter overrides auto-mapping.
   New Fengyue imports use `card.css` with hidden `fengyue-v2` source-platform base styles; RiliAI imports use `card.css` with hidden `rili`; legacy hints keep their rendering. Reimport older Fengyue cards for latest compatibility; authors never select or edit hints.
-- The platform does not decorate asides: `()`, `（）`, `*`, `$` and `_` show as
-  written (Markdown `*x*` still italicises). Quoted dialogue is wrapped in
-  `<font color="#DC8333">`. To style asides, wrap them with a display rule and
-  style that element in card CSS.
-
-On the sandbox page the result then passes a sanitizer before display. There
-are two render paths: on the play page the host computes each reply's HTML
-with the ordinary card pipeline (standard HTML tags and hyphenated custom
-elements kept, non-standard tag names stripped with the text kept) and sends
-it to the shell; the shell's own path below applies when it renders a body
-itself (the function bar, previews, the offline harness, a reply with no host
-view). Whether the host path removes author `data-*` is not established from
-its source; authors have seen it removed on the play page. Write for the
-stricter path everywhere, and select your own elements by class:
-
-- Tags outside an allowlist are removed and their text kept. The allowlist is
-  ordinary HTML (`div`, `span`, `p`, headings, lists, `table`, `img`, `a`,
-  `button`, `input`, `textarea`, `select`, `details` / `summary`, `progress`,
-  `meter`, `canvas`, `video`, `audio`, `svg` and its shapes, and more). Custom
-  elements and tags with Chinese characters such as `<状态>` are not on it, so
-  a marker the model must emit for a rule should use square brackets
-  (`[status]…[/status]`) or be consumed by a rule before display.
-- `<script>` and `<style>` inside a message are dropped there: rule scripts
-  and styles are extracted once when the card loads. `iframe`, `form`,
-  `object`, `embed` are unwrapped.
-- `data-*`, `aria-*` and `role` attributes written by the author are removed;
-  `on*` handlers on ordinary elements are kept (that is how card buttons
-  work); `on*` inside `<svg>` and `javascript:` URLs are removed.
-- The provider's `card render` shows the text before this sanitizer runs.
+- The platform does not decorate asides: `()`, `（）`, `$` and `_` show as written.
+  Quoted dialogue is wrapped in `<font color="#DC8333">`. To style asides, wrap them
+  with a display rule and style that element in card CSS.
 
 `hearthroom card render` runs these rules on the provider with the same engine
 the play page uses and returns `rendered`, `rules[]` with one `status` per
@@ -610,10 +496,12 @@ in both page modes. It is a Handlebars subset: `{{path}}`, `{{{raw}}}`,
 or not lookup`, `@index @key @first @last @root`, and `@changes` (this turn's
 changes, with `old` and `new`). It runs no scripts: `<script>` and `on*`
 attributes are removed, `<style>` stays scoped to the panel. An element with
-`data-panel-copy` copies an element's value or text when tapped. Scripts read `stage.state.get()`
-or sandbox `sdk.state.get()` / `sdk.state.of(messageId)` and listen to `state:change`
-(`{ messageId, data, changes }`, latest replayed to late subscribers). Sandbox conversation switches
-emit configured initial values once (`messageId: null`, `changes: []`); no initial values, no reset event.
+`data-panel-copy` copies an element's value or text when tapped. Scripts read and
+change the values with `sdk.state`: Stage API topic `state` ([where to read it](#chat-pages)).
+After `sdk.state.set`, `sdk.state.get()` still returns the old values and no
+`state:change` follows: calculate the next change from the `data` that `set` returns,
+one change at a time, and read again on `conversation:switch`. During a reply `set`
+gives `BUSY`; tell the player to try again. The offline preview does send `state:change`.
 
 Limits: values at most 16 KiB as JSON, depth 8, 400 keys, 2 KiB per text
 value; `variables.md` and the per-value rules 8 KiB each; `panel.hbs` 32 KiB.
@@ -622,348 +510,81 @@ expressions, `_.move`, EJS, script hooks, `$meta.template`, world cards.
 
 ## Chat pages
 
-**Sandbox** (default for new cards): the card's rules and scripts run in an
-isolated page. Styles and scripts can restyle the whole chat screen. The
-player's login state stays outside the frame. External `fetch()` is limited
-to the media library, which can host JSON and WASM. Credit-spending actions
-answer only the player's clicks.
+The **Stage API** is the reference for what a card's rules, styles and scripts can use
+on the chat page: every function, event, error code, limit and guaranteed element
+name, with a runnable example for each. It is generated from the page players use.
+Read the topics a card needs before you write rules, CSS or scripts for it. Where
+this toolkit says something else, the Stage API is right.
 
-**MP3 playback:** on the full **My Resources** page, filter by **Audio** and
-use **Copy URL**. Assign that full HTTPS URL to `audio.src` or pass it to
-`new Audio(url)`. The sandbox's media policy allows HTTPS playback through
-the browser's audio API. The URL is readable without a sign-in. Call
-`audio.play()` directly from the player's click handler, catch playback
-failure, and use `audio.pause()` for the same control's off state.
+- Offline, for the version of the CLI: `hearthroom docs stage` lists the topics,
+  `hearthroom docs stage <topic>` prints one. An older CLI does not have the command.
+- On the web: `https://sukisuki.ai/en/developers/stage.md` lists the topics,
+  `https://sukisuki.ai/en/developers/stage/<topic>.md` is one topic, and
+  `https://sukisuki.ai/en/developers/stage-full.md` is all of them in one file.
 
-**Image sharing and clipboard writes:** the HTTPS host delegates `web-share` and
-`clipboard-write` to card frames (including frontend blocks), not `clipboard-read`.
-These are native browser APIs, not `sdk` calls. Prepare an image `File` before a
-player click; call `navigator.share({ files: [file], text })` directly in its
-handler after checking `navigator.share` and `navigator.canShare({ files: [file] })`.
-For copying, feature-detect `navigator.clipboard.write` and `ClipboardItem` for
-PNG, or `navigator.clipboard.writeText` for captions; act from the player's click.
-HTTPS, browser/OS support and permission still apply; opaque local previews may
-reject the call. Catch denial/cancellation, offer image download and selectable
-caption text, and do not reopen a cancelled share sheet. A receiving app may drop
-image or text; only a real target-device check proves its behaviour.
+| Topic | Read it for |
+|---|---|
+| `start` | a first card, and which kind of chat page a card uses |
+| `lifecycle` | the order in which a page starts, events, feature detection |
+| `card-formats` | what `cardFormat` changes; cards from SillyTavern, MMD and AI Fengyue |
+| `opening` | the page before the first message, opening choices |
+| `messages` | send, follow, extend and change messages |
+| `input` | the input box, or a box of your own |
+| `saves` | progress that survives a reload and a change of device |
+| `contexts` | several AIs in one card |
+| `context-models` | the model and the credits of a context, batches |
+| `channel` | one event stream for several AIs |
+| `state` | card values from `variables.json` |
+| `tools` | answers in fixed fields |
+| `layout` | parts of the page with guaranteed names, places for controls, the stage for a screen of your own |
+| `styles` | card styles and their variables, light and dark |
+| `rules` | display rules, function bar, `[status]` and `[choices]` |
+| `scripts` | when a script runs, what it can reach, how to debug it |
+| `player` | names, pictures, Traditional and Simplified Chinese |
+| `generation` | what the AI is doing, why a reply failed |
+| `archives` | the conversation saves of the player |
+| `history` | every message of the conversation, also those not on the page |
+| `share` | share links that carry a code, QR codes, answers of friends |
+| `shared` | votes, counters and rankings of all players |
+| `workshop` | extensions, DLC and Lorebook packages |
+| `errors` | every `error.code` and which ones are worth another try |
+| `limits` | all sizes and numbers |
 
-**Share links that carry a context:** `sdk.share.link(code?)` (classic cards:
-`window.stage.share.link`) returns this card's share link synchronously, the
-card page `/cards/<number>` with the signed-in player's referral code, plus
-`?share=<code>` when given; build it before the click and pass it to
-`navigator.share`. A friend who opens that link reads the code back as
-`sdk.share.context` (otherwise `null`; also `null` while viewing a past
-conversation). The code is 1–64 ASCII letters, digits, `.`, `_` or `-`,
-starting with a letter or digit (`SHARE_CONTEXT_INVALID` in sandbox, `null` in
-classic). The platform only delivers it: it never reaches the model, carries no
-player data, and anyone can type one, so accept only codes your card defines.
-Whether the friend already has a save is the card's call (check
-`sdk.archive.list()`; a guest has none). `sdk.share.audience` is who can open
-the link (`author`: private, a new friend cannot; `link`; `public`). With the
-platform switch off (`sdk.share.enabled` false) `context` is `null` and `link()`
-returns the plain card link. `sdk.share.qr(text)` → `{size, path}` (an SVG path
-in a `size`×`size` grid) draws a QR code for your share image.
+A name that neither the Stage API nor this page lists is not available, even when it
+exists on the page: other class names and the nesting of elements change without notice.
 
-**Polls, co-op counters and share responses:** declare them in `rules.json`
-`sharedState` (`polls: {key: {options, share?}}`, `counters: {key: {goal?,
-maxStep, perMember, period?}}`; at most 16 of each, 2–12 options, `maxStep`
-≤ 1000, `period` `none`|`day`|`week` in UTC+8; `card check` validates it, a push
-without the field keeps the server's copy, `{}` clears it). Everyone who plays
-the card shares the numbers. `sdk.shared` (classic: `window.stage.shared`):
-`read(keys)` (one key or up to 16; undeclared keys are left out) →
-`{key: {kind:'poll', counts, total, mine?} | {kind:'counter', total, mine?,
-goal?, reachedAt?, previous?}}` (a counter's `total`, `mine` and leaderboard
-are this period only; `previous` is the last period's total); `vote(key,
-option)` → `{mine}` (at most 10 votes or changes per poll a day, the first vote
-included; the same option again is free); `add(key, delta)` (1..`maxStep`) →
-`{total, mine, reachedAt}` (past `perMember` the remainder is added, then
-`LIMIT_REACHED`); `leaderboard(key, {limit})` (10 by default, at most 50) →
-`{items: [{rank, name, value}], mine?}`, public nicknames only, no test accounts.
-Anyone reads; writing needs a signed-in player who has played the card (a
-conversation exists; no message needed; authors skip this). Writes are limited
-to 30 a minute per player across cards. Nothing is pushed: re-read at most every
-10 seconds. The author can use them on any card they author, including a new
-private card and a CLI trial card; their numbers stay separate (draft, or test
-for test accounts). Share responses: `sdk.share.tallyLink(code,
-pollKey)` (async, prepare before the click; a `share: true` poll; same pair →
-same link; 20 a day; 90 days) gives a link with `?share=~XXXXXXXX`; the friend
-reads `sdk.share.context` and `sdk.share.poll` (`{key, options}` or `null`) and
-answers with `sdk.share.respond(option)` (separate from the poll's own `vote`:
-each link keeps its own answers, one per player, changeable like a vote); the
-sharer reads
-`sdk.share.results()` → `[{context, pollKey, total, counts, updatedAt}]`
-(`total` live; `counts` from 3 answers, updated daily). Neither side learns who
-the other is. A card may unlock its own content from these numbers; they never
-grant platform credits. Errors in both page modes: `SHARED_DISABLED`,
-`NOT_DECLARED`, `OPTION_INVALID`, `NOT_ELIGIBLE` (not played, or your own
-link), `UNAUTHORIZED`, `RATE_LIMITED`, `LIMIT_REACHED` (`err.data.reason` `goal`
-or `limit`), `HOST_DENIED` (older player page; read-only while viewing a past
-conversation or a review playtest; `tallyLink` on a card never submitted and
-never given a visibility, such as a CLI trial card, since nobody else can open it). Author playtests (`?mode=source`) and test
-accounts keep their own numbers; `hearthroom card state` shows, pauses and
-resets them.
+### Beyond the Stage API
 
-The sandbox author API has the same shape as the new-style sandbox on Meimo
-Island (MMD), so a script written for that page runs here; the differences are
-listed at the end of this section. The complete, generated inventory (every
-capability, event, node, variable, limit and sanitizer rule, produced from the
-chat page's source) is `../scripts/sandbox-contract.json`; this section is its
-prose.
-
-Multiplayer rooms (`sdk.room`) are in the inventory but are not open yet. Do not build a card
-on them or promise them to players; `sdk.capabilities().rooms` stays false and
-`hearthroom card check` warns. The names that belong to rooms:
-
-- Functions: `sdk.room.create` / `join` / `open` / `next` / `spectate` / `leave` / `end` /
-  `remove` / `update` / `info` / `members` / `connection` / `pending` / `messages` / `send` /
-  `forward` / `link` / `limits` / `now`, `sdk.room.data.get` / `set` / `remove` / `keys` /
-  `write` / `version`, and `sdk.room.lead.get` / `claim` / `pass` / `release`.
-- Events: `room:change`, `room:message`, `room:data`, `room:lead`, `room:end`.
-- Error codes: `OUTDATED`, `ROOM_UNAVAILABLE`, `ROOM_FULL`, `VERSION_MISMATCH`, `NOT_IN_ROOM`,
-  `NOT_ALLOWED`, `CONTENT_BLOCKED`.
-
-- Nodes: `[data-chat="root"]` (`data-theme` dark|light, `data-composer`,
-  `data-chrome` standard|host|shell, `data-busy` 1 while a reply generates),
-  `[data-chat="message"]` (`data-from` ai|user|system, `data-state`
-  pending|streaming|done, `data-msg-id`), `[data-chat="message-body"]`
-  (`data-generating="1"` while the body is a placeholder, so never read it as
-  reply text), `[data-chat="author-stage"]` (`data-stage` closed|content|full),
-  `[data-chat="header"]`, `[data-chat="composer"]`, `[data-chat="input"]`,
-  `[data-chat="context-tabs"]` (platform-owned, only while the player has context records, directly under the header; a non-`main` tab covers the chat and sets `data-context-view` on the root).
-  Slots: `[data-slot="statusbar"]` (exists only when the function bar is
-  non-empty), `left` / `right` (zero-width positioned columns beside the
-  message area; content placed there is a docked sidebar and the message
-  column makes room), `header-extra`, `toolbar`. There is no per-message slot.
-  The shell's remaining nodes are internal (`author-css`, `author-script`,
-  `messages`, `list`, `list-spacer`, `message-frame`, `message-avatar`,
-  `header-back`, `header-title`, `header-actions`, `composer-row`, `more`,
-  `panels`, `sdk-debug`, `context-tabs`): do not depend on them.
-  Select by these attributes, not by class names; the legacy selectors `.mes`,
-  `.mes_text`, `#msglistview`, `#scrollview`, `.chat-scope-box`, `#chat` are
-  also present. `role: system` rows (platform notices) are drawn but emit no
-  author events.
-- Sandbox-only theme: 29 `--chat-*` variables, defined on `[data-theme="dark"]` and
-  `[data-theme="light"]` (not on `:root`): `bg`, `surface`, `text`,
-  `text-muted`, `border`, `accent`, `bubble-user-bg`, `bubble-ai-bg`,
-  `bubble-text`, `share-pick-bg`, `composer-bg`, `composer-text`,
-  `shortcut-bg`, `shortcut-text`, `input-bg`, `input-text`,
-  `input-placeholder`, `input-border`, `modal-bg`, `modal-surface`,
-  `modal-text`, `modal-muted`, `modal-accent`, `modal-input-bg`,
-  `modal-input-text`, `modal-cancel-bg`, `modal-btn-bg`, `modal-btn-border`,
-  `more-item-bg`; the four `bubble-*` / `more-item-bg` ones are aliases of
-  others. `--chat-viewport-height` is set inline by the host. Override on
-  `[data-chat="root"][data-theme="…"]` (specificity 0,2,0) and no
-  `!important` is needed; the shell's own CSS sits in `@layer lt-base`, so an
-  unlayered author stylesheet always wins. `--rpx` is `calc(100vw / 750)`
-  and `calc(375px / 750)` from 961 px wide: size layout in `--rpx`, text in px.
-  z-index: platform nodes `auto`, stage content 2000, stage full 3000, the
-  shell's own dialog 9000; use 3500–7999 for your overlays.
-- **Theme is the platform's.** A card in MMD format (`cardFormat` empty or
-  `mmd`, the default) is locked to dark: `data-theme` is always `dark` and
-  `theme:change` never fires for it. A card in tavern or fengyue format
-  follows the player's light or dark setting. Write both sides anyway and read
-  `data-theme`; never set it.
-- `sdk.input.get/set/add/insert/clear/focus/blur/getCursor/setCursor`
-  (writes throw `INVALID_ARGS` during an IME composition),
-  `sdk.composer.show/hide/visible`, `sdk.message.send(text)` (no argument
-  sends the input box; `BUSY` while a reply generates, never queued;
-  confirmation dialog unless inside the player's own tap (`click`, `pointerup`,
-  non-scroll `touchend`), sandbox and classic alike; signed-in players may stop
-  the prompt for one card (rechecked after a run of automatic sends); declined
-  or stopped = `UNAUTHORIZED`, so do not retry in a loop; the call must be in
-  the same task as the tap, so no `await` before it; there is no before-send hook: a card that tags every player
-  line rewrites the input from a capture-phase listener on `[data-chat="send"]`
-  and Enter, standard chrome only; suggestion and `[choices]` taps only fill the
-  input, but a `page`-mode opening choice is sent without it, and rewrite and
-  continue reuse the stored line) and `sdk.message.edit(id, text)` (`id` is the bubble's
-  `data-msg-id`, the server id; same confirmation rule),
-  `sdk.save.get/set/remove/keys/limits` (keys `[A-Za-z0-9_-]{1,64}`, at most 10 keys
-  per card per player, shared by every save slot of the card (a state per slot
-  needs its own key per current `archive.list()` `id`; a fork does not roll it back), 1 MiB in all as
-  UTF-8 bytes of the JSON values, one key may use all of it, over it `INVALID_ARGS`; `limits()` gives
-  `{ maxKeys, maxValueBytes, maxTotalBytes }`, absent on older hosts (64 KiB a value), kept across devices; the host loads them
-  before any rule script runs and never reloads them during the page, so a
-  write from another device shows up only after a reload; when they could not
-  be loaded (signed out, network) `get` and `keys` throw `HOST_DENIED` for the
-  whole page, so wrap them in `try`; a `set` over 64 KiB or an eleventh key
-  rejects with `INVALID_ARGS` and nothing is kept; a `set` called in a `back`
-  handler reaches the host, one called in `dispose` is lost), `sdk.cache.*` (this page load
-  only, 1 MiB in all), `sdk.stage.open('content'|'full')/close/el/visible`
-  (`el()` returns the node even when closed, so decide by `visible()`; your
-  own `close()` does not emit `stage:close`; in `full`, browser or phone Back
-  closes the stage and emits it, and a second Back leaves the page; a card that
-  listens for `stage:close` must show its own way back to the stage, and when
-  nothing listens and the stage still holds content the platform shows a button;
-  a card that adds its own history step before it opens the stage handles that
-  Back itself), `sdk.role.get()` → `{name,
-  avatarUrl}`, `sdk.user.get()` → `{nickname, avatarUrl, locale}` (the key is
-  `nickname`, not `name`), `sdk.text.convert(text)` and `sdk.text.ready()`
-  (see Chinese script below), `sdk.model.get()` → `{name, cost}` (the
-  player's current model as the header names it, and the next turn's
-  estimated credits as the composer shows them, a range such as `127–251`
-  for dynamic pricing; empty strings until the page sends them),
-  `sdk.generation.get()` → `{phase, since, outcome}` (what the turn waits on: `idle`,
-  `preparing`, `summarizing` = the platform compacting the story before the
-  first word, often tens of seconds, `thinking` = the model reasoning, absent
-  on models that do not, `writing`; `since` in ms; never the reasoning text;
-  `outcome` is `null` unless the last turn did not finish, then the card the
-  list draws under it: `{kind, label, sub, actions: [{action, label}]}`, `kind`
-  one of `model-error network-error server-error rate-limit quota filtered
-  length-cap stopped compact-retryable outcome-unconfirmed interrupted`
-  (`outcome-unconfirmed` has no buttons and resolves by itself), `label` and
-  `sub` in the player's language, `action` one of `retry continue switch-model model-settings capacity
-  refresh retry-stream-off edit-message switch-lane resend-traditional`; the last four only on
-  `filtered`: streaming off then retry, edit the blocked message (sending replaces it), the
-  model menu on its lanes, resend it in Traditional Chinese (once, if it has Simplified)),
-  `sdk.generation.act(action)` (presses one
-  of those buttons as a tap on the card would, so a retry reuses the player's
-  line; only inside the player's click, otherwise `UNAUTHORIZED` with no
-  dialog; not offered → `INVALID_ARGS`; `BUSY` while generating; 3 a minute),
-  `sdk.archive.list()/save(title?)/fork(messageId)/open(id)/start(opening?)/rename(id, title)/remove(id)`
-  (the platform's conversation saves, 20 per card with the current one: `open`
-  keeps the current progress in the list; `save(title)` forks the current
-  conversation and play continues in the copy → `{id, current}`, where `id` is
-  the old conversation, kept and renamed `title`, and `current` the new one;
-  `fork` from a `serverId`; `start(n)` from opening n (0 main, 1+ alternates, current kept). On the live host (classic and sandbox), before a conversation exists, `start()` preserves the player-selected opening, including author DLC; `start(0)` explicitly chooses the main opening. It creates the conversation without sending a player message or calling the model. After starting, `sdk.workshop.list().openingSource` identifies the recorded source; classic currently exposes `archive.start` only from the archive group;
-  `list` → `{items, count, limit}`, items `{id, title, isCurrent, messageCount, lastMessage, createTime, lastUpdateTime}`; inside a gesture changes run at once (confirm on your
-  own screen), outside one the shell asks (also a change chained after awaiting another); full → `LIMIT_REACHED` with
-  `err.data = {count, limit}`; 10 a minute), `sdk.on(event, handler)` (`sdk.off` and `sdk.once` do not
-  exist; a misspelled event or capability never fires and never errors),
-  `sdk.share.enabled/context/audience`, `sdk.share.link(code?)` and
-  `sdk.share.qr(text)` (see share links above; `qr` takes 1–1024 characters),
-  `sdk.shared.read/vote/add/leaderboard`, `sdk.share.poll/tallyLink/respond/results` (see polls above),
-  `sdk.debug.log(...)` (panel only in the author's Play draft with `?sdkDebug=1`). `sdk.version` is the
-  string `'1'`. Rate limits per minute: `save.set` 60, `message.send` 3 by
-  gesture and 3 automatic, `message.edit` 10 → `RATE_LIMITED`.
-- **Negotiated contexts:** check `sdk.capabilities().contexts` first. When false,
-  `sdk.context.run/stop/list/instances/truncate/drop/quote/quoteMany/models/setModel/pickModel`,
-  `sdk.batch.open/close`, `sdk.state.set`, `sdk.main.onCompose` and `sdk.channel.append/checkpoint/restore/unpin` (which also need `sdk.capabilities().channels`) are unavailable;
-  their presence in the SDK does not enable them. These calls and context-specific
-  `message.send` options fail with `NOT_SUPPORTED`, without sending plain text.
-  Keep a normal-chat fallback. Context-only errors include `CONTEXT_UNAVAILABLE`,
-  `CONFLICT`, `INSUFFICIENT`, `CHARGE_LIMIT`, `PAUSED`, `MODEL_UNSUPPORTED` and
-  `BATCH_CLOSED`; do not start another paid call automatically after an error.
-- Named `sdk.on` events (history uses `history.onChange`, see Authoritative message history below):
-  `ready`, `message:new`, `message:mount`, `message:stream`,
-  `message:done`, `message:unmount`, `input:change`, `conversation:switch`,
-  `theme:change`, `back`, `stage:close`, `dispose` (`conversation:switch` carries
-  `{conversationId}` after a load, save, fork or new save), `model:change` (payload
-  as `sdk.model.get()`, on a change), `generation:phase` (`{phase, since}`, no replay),
-  `generation:outcome` (the outcome or `null`, on a change, no replay),
-  `share:change` (no payload; re-read `sdk.share`, for example when the
-  referral code arrives after the first script run).
-  Handlers get one argument:
-  `{id, role, content, serverId}` for `message:*` (`message:stream` has no
-  `serverId`; `serverId` is `null` for player messages and the greeting), a
-  string for `input:change`, nothing for the rest. `ready` fires once after
-  the first message-list reset; state updates and lazy mounts may follow.
-  Completed cold-start dialogue messages emit `new` then `done`; nearby bubbles also
-  emit `mount` before `done`. Late subscribers get `mount`/`done` replays;
-  `ready` is not replayed. Each message gets one `done`. A bubble about two screen heights away is
-  destroyed (`message:unmount`) and rebuilt (`message:mount` again) when it
-  scrolls back; long-lived panels belong on the stage. Inside a handler, and
-  inside any click/input/change/keydown handler, `document.querySelector`,
-  `querySelectorAll`, `getElementById`, `getElementsByClassName` and
-  `getElementsByTagName` search the current bubble first and never another
-  bubble; after an `await` or a timeout the scope is gone, so capture the
-  bubble's elements synchronously. `Element.querySelector` (for example from
-  `document.body`) is not scoped.
-- The extraction reads the rule as plain text, `<style>` first, so a
-  `<style>…</style>` written inside a script's string (an `innerHTML`
-  template) is taken out too, and a `</script>` in a string ends the script
-  there. The code then finds no style element and stops at load. Build it with
-  `document.createElement('style')` and set `textContent`; a module loaded by
-  URL is not affected.
-- Scripts: every `<style>` and `<script>` in every enabled rule is extracted
-  when the card loads, matched or not (fenced code blocks are left alone);
-  styles merge into one stylesheet, scripts run once per card, in rule order,
-  before any message is in the DOM and after the function bar is mounted.
-  Inline scripts run as real `<script>` elements (top-level declarations are
-  globals); a `SyntaxError` such as a top-level `return` is retried wrapped in
-  a function. `type="module"` runs as a module (`import` from https URLs); `document.currentScript`
-  is the running script element (inline rule scripts are real `<script>`
-  elements), null only in the wrapped fallback. External `<script src>` must be `https:` and is not awaited. A
-  `<script>` inside a reply runs once per distinct code string after the
-  message is done; code already run at load does not run again. The card
-  editor's preview re-runs the scripts on every edit, so a boot must be
-  re-entrant (remove what the previous run mounted). Actions that spend
-  credits (send, continue, regenerate, assist, favourite) ignore synthetic
-  clicks: only a trusted click counts.
-- Native blocks (arrives with the chat page build that carries it; until that
-  build is deployed, a kit rule is the only way to draw the block): when no
-  display rule consumed them, the chat page itself
-  draws a `[status]…[/status]` block in an AI reply as `.lt-status` (one
-  `.lt-status__row` per `key: value` line; numbers, `a/b` and `n%` as a bar,
-  the other shapes as text, chips, a list or a path) and a
-  `[choices]…[/choices]` block as `.lt-choices` buttons (`.lt-choice`, plus
-  `.lt-choice--own` to write one's own); the closing marker is optional; a tap
-  puts the option into the composer, it never sends. Both render paths draw
-  them, before Markdown, for AI replies only, in `@layer lt-base` so author
-  CSS overrides them. A card with its own rule for the block (the toolkit's
-  kit) is unaffected, because the rule consumes the marker first.
-- The body of a bubble may not be final when `message:mount` or `message:done`
-  fires: rules run in a worker and the finished HTML is swapped in a moment
-  later. A script that draws into a bubble draws again when the bubble's
-  children change (a `MutationObserver` for a few seconds), and binds buttons
-  by delegation on `document`, not on the container.
-- Error codes: `UNAUTHORIZED`, `RATE_LIMITED`, `INVALID_ARGS`, `HOST_DENIED`,
-  `NETWORK`, `NOT_SUPPORTED`, `BUSY`, `UNKNOWN_CAPABILITY`, and the shared-state
-  codes above. Synchronous
-  capabilities throw an `SdkError` with `.code`; asynchronous ones reject.
-- Differences from MMD's page: no platform state variables (`sdk.vars`,
-  `vars:change`, `<abc_vars>`; `card render` reports them under
-  `unsupported`—use `variables.json` and `sdk.state` instead); no
-  `message-extra` slot; `user.get()` returns `nickname`; `sdk.text.*` exists;
-  no empty `message:done` before streaming; `send` during generation is `BUSY`;
-  header, composer and panels are the site's standard components drawn inside
-  the shell (`data-chrome="standard"`), so author CSS reaches them and their
-  buttons report to the host; `http:`/`https:` `<a href>` clicks open a new tab
-  via the host while `window.open()` is blocked (`allow-popups` is absent), and
-  `opening.html` runs in its own `srcdoc` frame that intercepts only `#anchor`
-  links, so use `<button type="button">` for in-card switches and
-  `target="_blank" rel="noopener noreferrer"` on external `https:` links; rule
-  `<style>` tags merge into one stylesheet without individual `id` or
-  `.disabled` toggles (switch skins via root attributes or CSS variables);
-  scripts checking MMD's `?roleId=` or `#/pages/chat/chat` URL fail on
-  `/play/<id>` and `c<id>.<site>/sandbox/`; `[data-chat="root"]` clips overflow,
-  so tall fixed panels need their own height cap (`max-height` or
-  `flex: 1; min-height: 0`) plus `overflow-y: auto` without unconditional
-  `preventDefault()` on `touchmove`.
-- Composer (standard chrome) carries MMD's sandbox names: `[data-chat=
-  "shortcut"]`, `.composer-row > .assistant-anchor > [data-chat="assistant"]`
-  (the suggestion bulb; a script may hide it and insert its own button in the
-  anchor), `.composer-field` with `input`, `model-chip`, `send`, and
-  `[data-action="more"]`; full list: `standardComposer` in the contract.
-  Above it, the platform's button back to a closed `full` stage is
-  `stage-way-back` (`stage-way-back-open`, `stage-way-back-close`).
-  Unlike MMD, every control is `div[role=button]` (no `button[...]`, no
-  `:disabled`), shortcut keys are in `data-shortcut`, input / field / more sit
-  one or two wrappers deeper (MMD's `>` and `+` selectors miss), model chip
-  and send exist twice (the collapsed one first), the bulb gets `.is-off`
-  while read-only, and there is no instruction bar or `assistant-tip`.
-- Chrome modes: with `standard` the shell sets `--shell-header-h` from the
-  header's height; with `shell` it does not (the shell's own CSS falls back
-  to 45px); with `host` the host draws header and composer outside the page,
-  the shell hides `[data-chat="header"]` and the composer and puts the stage
-  and side slots at the top. Size an overlay from the header's `offsetHeight`
-  (0 when hidden), not from the variable's fallback.
-- `data-msg-id` is not stable across a reload: during a session a new message
-  carries a local id (a millisecond timestamp), after a reload the same
-  message carries the server id (a UUIDv7, whose first 48 bits are also
-  milliseconds). Key anything you store per conversation on message content,
-  not on ids; to order messages, read the time from either kind of id.
-- A cold start hands the page only the latest 30 messages, each with its
-  full text in `message:new` and `message:done` whether or not it mounts;
-  older ones arrive only when the player scrolls up. State that is rebuilt by
-  replaying the conversation needs a snapshot in `sdk.save` that falls
-  inside those 30 messages; replaying the tail alone gives a different
-  state, and each device can show a different one. The conversation that
-  opens is the player's current one on the server, the same on every device.
-- The message list is virtualised: recent messages mount first and older ones
-  mount as the player scrolls, not always contiguously. A layout that shows
-  the whole conversation (pages, a timeline) keeps its own copy in
-  `localStorage`, merges what mounts, drops duplicates by body text and sorts
-  by id time; mount order is not conversation order.
+- **Sandbox** (default for new cards) runs the card in an isolated page and has `sdk`.
+  **Classic** applies rules directly onto the site's chat page. It has no `sdk`, no
+  `[data-chat]` nodes and no `--chat-*` variables; a card that uses them must set
+  `pageMode` to `sandbox`. `<img onerror>` boot scripts work on both pages, while
+  `<script>` in classic runs only from the function bar and matched message bodies.
+  Classic moves card-owned `position: fixed` nodes from
+  `document.body` into the canvas mount container, where they stay connected.
+  Remount only when `!panel.isConnected`: checking `panel.parentNode !== document.body`
+  would remount a live panel on every check and reset its scroll. `mountLayer: "under"`
+  (`pageDepth` 1/0/`under` on MMD import, "Lower layer" in the editor) places the
+  author mount in a stacking context below the composer, so full-screen overlays
+  need `mountLayer: "over"`.
+- MMD's old chat bubble is `white-space: pre-line`: each newline between HTML
+  tags shows as a blank line. Neither page here keeps those newlines. A card
+  that cancels MMD's blank lines with negative margins (`margin-top:-60px`)
+  overlaps here; put `white-space: pre-line` on the card's own container, or
+  drop the negative margins.
+- MMD imports append an enabled `hearthroom-mmd-dock-off` rule that sets
+  `--lt-dock: none`. Disable or remove it when the card has real buttons at the edge.
+- `sdk.off` and `sdk.once` do not exist. A misspelled event name never fires and never
+  gives an error.
+- Not provided, unlike on MMD's page: `sdk.vars`, `vars:change` and `<abc_vars>` (use
+  `variables.json` and `sdk.state`), the `message-extra` slot, `window.open()`, and
+  switching one rule's `<style>` on and off by `id`. Scripts that read MMD's `?roleId=`
+  or `#/pages/chat/chat` address fail. `card render` reports such names under
+  `unsupported`.
+- Sound: on the full **My Resources** page, filter by **Audio** and use **Copy URL**.
+- `sharedState` in `rules.json` declares votes and counters. A push without the field
+  keeps the server's copy, `{}` clears it. `hearthroom card state` shows, pauses and
+  resets the numbers; author playtests and test accounts keep their own.
 - Do not start a first-run animation on `ready` alone; hydrate from replayed
   messages and `state:change`, and do not animate historical replays as new turns.
 - The page runs in a cross-origin iframe. Browser automation can take
@@ -974,18 +595,8 @@ on them or promise them to players; `sdk.capabilities().rooms` stays false and
   browser; older-version `localStorage` is copied in once before your script
   first runs, keys already set win (the platform's own `lt-sandbox-imported`
   key records it). Keep cross-device state in `sdk.save`.
-- Chinese script converts from the card's `language` (empty or `zh` is stored
-  as `zh-Hant`) to the player's interface script, display only; same script,
-  no conversion. Stored and sent text stays as written.
-  After the rules run, the page converts visible text nodes of replies and of
-  the function bar. It does not convert attributes (`title`), CSS `content`,
-  `<script>` / `<style>`, subtrees marked `translate="no"` or
-  `class="notranslate"`, or text a card script creates. It also leaves a
-  string alone when it cannot tell the source script, which catches single
-  characters and short mixed labels. `find` patterns match both scripts
-  (the server widens each Chinese character to a class). The converter loads
-  on demand; `sdk.text.ready()` resolves once it has, and
-  `sdk.text.convert(text)` converts a string the same way.
+- Chinese script: the page shows replies in the script of the player's language, so the
+  text a script reads back may be in the other one (topic `player`).
 - A card script that matches reply text must accept both scripts: the model
   may write in the player's script, and DOM text read back is the player's.
   Do not rewrite text into the card's script with a character table: many
@@ -1002,9 +613,6 @@ on them or promise them to players; `sdk.capabilities().rooms` stays false and
   WebGL and canvas can read them (`img.crossOrigin = 'anonymous'`). The
   offline preview's server does not send the header: canvas readback fails
   there, so test such effects on the play page or a same-origin test page.
-- The site header is `[data-chat="header"]`; the classes inside it are site
-  internals. A card that moves its own bar into the header must fall back to
-  `[data-slot="statusbar"]` when the header is hidden or changes.
 - With the standard chrome the header carries stable `data-lt` hooks, kept
   across releases and checked by the site's tests (class names are not):
   `[data-lt="header"]`, `back`, `avatar`, `title`, `header-actions` and
@@ -1015,16 +623,6 @@ on them or promise them to players; `sdk.capabilities().rooms` stays false and
   stage first), fullscreen toggles the host document. The browser grants
   fullscreen only after a player's gesture, so a forwarded click works
   inside a tap and does nothing on load.
-  The model chip (`.model-chip`, name in `.model-chip-name`; a class, not a
-  `data-lt` hook) also only posts to the host, which opens its model sheet in
-  `[data-chat="panels"]`; a full-page overlay above z-index auto hides that
-  sheet unless it lifts the panels layer while the player picks. Inside the
-  sandbox shell there is no `.model-chip`: the model button is `.mind-type`
-  (also `[data-chat="model-chip"]`) in `[data-chat="composer"]` and still
-  opens the host's model list when clicked
-  (also while the composer is hidden). Read the model's name and the next
-  turn's cost from `sdk.model.get()` (and `model:change`), not from the DOM;
-  a settings row shows the name when it is there and never a "not found".
 - Per the site's source, the model sheet and the response-settings sheet are
   drawn by the host page, outside the card's frame. While one is open the
   host copies every `<style>` from the card's rules into its own page and
@@ -1047,33 +645,6 @@ on them or promise them to players; `sdk.capabilities().rooms` stays false and
   background and measures it again when the page's `html` or `body` classes
   change; a card that hides the header can still set that background.
 
-**Classic**: rules are applied directly onto the site's chat page. The
-selectors authors used there (`.mes`, `.mes_text`, `.mes.Ai` / `.mes.User`,
-`#msglistview`, `.chat-scope-box`) also exist in the sandbox. The classic page
-has no `sdk`, no `[data-chat]` nodes and no `--chat-*` variables; a card that
-uses them must set `pageMode` to `sandbox`. `<img onerror>` boot scripts work
-on both pages, while `<script>` in classic runs only from the function bar and
-matched message bodies. Classic moves card-owned `position: fixed` nodes from
-`document.body` into the canvas mount container, where they stay connected.
-Remount only when `!panel.isConnected`: checking `panel.parentNode !== document.body`
-would remount a live panel on every check and reset its scroll. `mountLayer: "under"`
-(`pageDepth` 1/0/`under` on MMD import, "Lower layer" in the editor) places the
-author mount in a stacking context below the composer, so full-screen overlays
-need `mountLayer: "over"`.
-
-MMD's old chat bubble is `white-space: pre-line`: each newline between HTML
-tags shows as a blank line. Neither page here keeps those newlines. A card
-that cancels MMD's blank lines with negative margins (`margin-top:-60px`)
-overlaps here; put `white-space: pre-line` on the card's own container, or
-drop the negative margins.
-
-Sidebars docked flush to an edge and about 48 px wide or less get room made
-for them automatically; `--lt-dock: left|right|none` on the element overrides
-detection. MMD imports append an enabled `hearthroom-mmd-dock-off` rule setting
-`--lt-dock: none` when under 1,000 rules; disable or remove that rule when the
-card has real edge-docked buttons, and scope CSS resets instead of writing
-`* { padding: 0 }`.
-
 ## HTML in openings and replies
 
 Openings and replies may contain HTML; the chat page renders it, and display
@@ -1094,20 +665,13 @@ finds under `report.components` so imported classic-page cards can be spotted.
 ## Offline preview
 
 `hearthroom card preview <dir>` fetches the real sandbox shell from the site
-(`c<roleId>.<site>/sandbox/`), caches it, and serves the harness below with
-the folder, so no repository checkout is needed. The chat page's repository
-(`hearthroom/stage`, the `stage` submodule of the community site) carries
-the same harness that runs the real sandbox shell against a
-card folder with a fake host: `npm run build:sandbox`, then
-`node scripts/serve-card-preview.mjs <card-dir>` and open the printed URL
-(`bench/card-preview`). It loads `rules.json`, `welcome.md` and
+(`c<roleId>.<site>/sandbox/`), caches it, and runs it against the card folder with
+a stand-in for the site. It loads `rules.json`, `welcome.md` and
 `preview/replies.md` (sample replies separated by `## ` headings), streams a
 sample, switches conversation, re-runs scripts, and offers phone, landscape,
 unfolded, tablet and desktop sizes and both themes; assets resolve to the
-folder. `node scripts/preview-shots.mjs --url … --out <dir> [--interact]`
-drives it headless with the system Chrome: screenshots per size, a
-`snapshot.json` (bubbles, panels, debug log) and, with `--interact`, a real
-tap on a choice and on the dock. Saves (`sdk.archive`) are kept in memory and
+folder. `--check` drives it headless with the system Chrome and writes
+screenshots per size and `findings.json`. Saves (`sdk.archive`) are kept in memory and
 `start(n)` opens `openings/alt-NN.md` (CLI 0.8.1 on), so save screens work
 offline. It is the real `sdk`, sanitizer, Markdown and event order; it is not
 the host's rendering path, the real model or a device. From CLI 0.12.22 a rule's
@@ -1117,7 +681,7 @@ an unreachable site falls back to the newest cached shell, printing its date.
 A line the card sends (`sdk.message.send`) never becomes a player message in the preview (only the
 generating phase shows), so state rebuilt from player lines sees none: paste it, "add player line", then
 stream a sample. A send from a script's own `element.click()` is no gesture and the shell asks to allow
-it first; drive taps with real input events (CDP `Input.dispatchMouseEvent`, `preview-shots.mjs --interact`).
+it first; drive taps with real input events (CDP `Input.dispatchMouseEvent`).
 The preview's host offers no editing (`capabilities.edit` is false), so `sdk.message.edit` rejects with
 `HOST_DENIED` there: anything that rewrites a bubble, such as appending the next opening to the last reply,
 is tested on the play link.
@@ -1130,8 +694,7 @@ its own controls needs an interactive pass, in a browser with `--open` or
 headless through the DevTools protocol (`Input.dispatchMouseEvent` gives
 trusted clicks; Chrome started with site isolation disabled lets the harness
 page read the frame's document).
-Without that repository, the render report's `previewUrl` in a browser is the
-check.
+Without Chrome, the render report's `previewUrl` in a browser is the check.
 
 ## Local checks
 
@@ -1505,77 +1068,10 @@ automatically.
 
 ## Authoritative message history
 
-The page-level APIs are `sdk.history` for sandbox cards and `stage.history` for
-classic cards. Probe `history?.capabilities().available`; an older host or the
-CLI's offline preview may not have an authoritative conversation. Missing,
-unavailable, reset and failed reads mean unknown state, not an empty history.
-
-`history.list({cursor?, revision?, limit?, content?})` returns
-`{conversationKey, revision, items, complete, cursor}` for the current player,
-card and conversation only. Pages are oldest first, at most 200 rows. Pin the
-first page's revision for all continuation pages and discard the entire partial
-chain on `HISTORY_STALE`. Only the final page has `complete: true` and a null
-cursor. Revisions, order and contentVersion are decimal strings; opaque IDs are
-conversation-scoped keys, not player identities or the old DOM `lN/h…/serverId`.
-Do not pass raw conversation or role IDs to this author API.
-
-An item has `id`, `order`, `role` (`user`/`ai`), `kind` (`opening`/`message`),
-`state` (`streaming`/`complete`/`partial`/`failed`), `complete`, and
-`contentVersion`, plus `replyTo: string | null`. Optional `content: true`
-returns visible original terminal bodies; thinking, streaming body and moderation-withheld content are absent.
-Use `item.complete` before accepting an AI reply as a complete state checkpoint.
-A failed or partially stopped reply is not complete merely because it ended.
-
-For AI replies, `replyTo` is the triggering player's opaque history `id`, possibly on another page.
-Players, openings and unverifiable replies have `null`. Providers preserving copy provenance
-map verified links to copied player IDs in `archive.save`/`archive.fork`, including repeated copies,
-without cloning operations or charges. After switching conversations, read history again;
-previous IDs and cursors cannot be reused. Older copies without provenance and missing/deleted
-targets remain unknown; older hosts may omit the field. Never infer links from text or adjacency.
-Regeneration creates new player and AI IDs; the new reply points to the new player ID.
-Manual AI edits preserve ID and `replyTo`; going back removes discarded messages.
-Deleting a player makes any retained reply's `replyTo` null.
-Ordinary append-to-reply Continue (`contine` / `continue_response`) remains unsupported;
-continuing saved Agent preparation uses the original player message ID.
-
-`sdk.history.onChange(callback)` / `stage.history.onChange(callback)` returns an
-unsubscribe function. It is a separate subscription, not `sdk.on('history:change')`.
-There is no named `message:remove` event. The callback receives:
-```ts
-{ conversationKey: string | null, previousRevision: string | null,
-  revision: string | null,
-  kind: 'append' | 'update' | 'remove' | 'truncate' | 'replace' | 'reset' | 'unavailable',
-  changes: Array<{ op: 'add' | 'update' | 'remove'; id: string; replyTo: string | null; replacementId?: string }>,
-  part: number, final: boolean }
-```
-For `add`/`update`, a change's `replyTo` is the link verifiable at read time,
-not a snapshot of the old event revision. For `remove`, it is always `null`.
-Re-read the complete list even when only a player-message removal is reported:
-an AI reply's link may also become unknown.
-
-Revisions are decimal strings; `part` is zero-based. An available subscription
-starts with `reset`; reset/unavailable may have null keys/revisions and empty
-changes: mark derived state unknown until the authoritative list is re-read. A true deletion is a `changes` entry with
-`op: 'remove'` and the same opaque `id` used by `list()`, including never-mounted
-and hollow messages. `message:unmount` only describes viewport/DOM removal;
-its IDs/serverIds are not history IDs. Rewriting may keep the same history ID
-and emit `kind: 'replace'`, `op: 'update'`; re-read `contentVersion` and content.
-Do not require `replacementId` or infer all removals from an event's `kind`.
-A revision may arrive in parts (at most 200 changes each): invalidate on its
-first part, wait for `final: true`, then rebuild from the complete pinned-revision
-`list()` chain. Changes are invalidations, not a complete snapshot; an event
-alone cannot reconstruct history after a cold load. Old change ranges produce
-reset, not invented removed IDs. Other devices are checked every 15 seconds
-while visible and on return to foreground. Unsubscribe when author scope exits.
-The message-level frontend-block iframe does not gain a separate history SDK.
-This read-only API spends no generation credits, cannot change messages and
-must never be forwarded into share context, QR, model prompts or logs.
-
-The literal capability names are `sdk.history.capabilities()`,
-`sdk.history.list()` and `sdk.history.onChange(callback)`. Errors are
-`HISTORY_UNAVAILABLE` (keep a readable unknown state), `HISTORY_STALE` (restart
-the whole page chain), `HISTORY_CURSOR_INVALID` (discard the cursor), and
-`HISTORY_LIMIT` (reduce page size or use metadata-only reads).
+`sdk.history` (classic cards: `stage.history`) reads the whole conversation and reports
+every change: Stage API topic `history` ([where to read it](#chat-pages)). An
+unavailable, reset or failed read means the state is unknown, not that the history is
+empty. Never forward what it returns into a share code, a QR code or a log.
 
 ## Godot 4 Web game cards
 

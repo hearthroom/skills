@@ -136,7 +136,7 @@ SillyTavern 的 PNG、JSON、CHARX 和魅魔島三件套都能直接匯入。怎
 - **劇情優先。** 每張卡都要宣告介面是輔助劇情，還是本身就是玩法（`uiRole: assist` 或 `core`）。檢查工具會算出每則回覆有多少字花在狀態區塊上，擠到劇情時會提醒。
 - **寫給兩種讀者。** 寫卡的助手拿到的是理由和發揮空間；卡上線後負責聊天的模型常常是又快又弱的那種，所以給它的是精確的格式約定，和一則可以照抄的平凡回合範例。
 - **助手會看畫面。** 狀態面板、選項按鈕和主題都要在截圖裡確認過，不是讀原始碼就假設它會動。
-- **平台事實有統一入口。** [`references/platform-facts.md`](references/platform-facts.md) 收錄欄位、上限、世界書、顯示規則、聊天頁和 CLI 指令，並連到聊天預設格式。CI 每週對照開源聊天頁的原始碼核對沙盒契約。
+- **平台事實有統一入口。** [`references/platform-facts.md`](references/platform-facts.md) 收錄欄位、上限、世界書、顯示規則、聊天頁和 CLI 指令，並連到聊天預設格式。卡片在聊天頁能做的事寫在[舞台 API 文檔](https://sukisuki.ai/developers/stage)，AI 可以讀 Markdown 版，或執行 `hearthroom docs stage`。CI 每週和公開的版本核對沙盒契約。
 
 ## 裡面有什麼
 

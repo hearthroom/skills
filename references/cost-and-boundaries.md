@@ -10,7 +10,7 @@ from `platform-facts.md`.
   rates. It requires `--allow-spend`; `hearthroom wallet` shows the balance.
 - Ordinary and agent-mode turns (`--agent on`) may still cost credits when
   stopped or failed. Actual-usage charges and platform-error waivers are
-  described in `platform-facts.md`, CLI commands.
+  described in `platform-facts.md`, The CLI loop.
 - Before running probes, make sure the author asked for play testing or
   understands the cost. Pick probes deliberately; do not replay a whole matrix
   in both agent and normal mode. A standard run is 10–20 turns on a weak and

@@ -109,7 +109,7 @@ export function mergeTokens(preset, overrides = {}) {
 
 /** The preset as CSS: --hr-* on [data-chat="root"][data-theme=side] (specificity 0,2,0 beats the
  *  shell's 0,1,0 without !important) and, when retheme is on, the platform's --chat-* mapped to
- *  the same tokens so bubbles, composer and modals follow the preset. */
+ *  the same tokens so the author stage, status panel, choices and dialogs follow the preset. */
 export function compileCss(tokens, { retheme = true } = {}) {
   let css = '';
   for (const side of ['dark', 'light']) {

@@ -103,8 +103,7 @@ my-card/
   definition.md      the definition
   intro.md           the introduction (CLI 0.8.4 and later); missing = left as is,
                      empty = cleared. Not README.md, which stays private
-  opening.html       the opening page, pushed with rules.json; missing = left as is,
-                     empty = cleared; its `assets/` paths upload like a rule's
+  opening.html       the opening page; its `assets/` paths upload like a rule's
   welcome.md         the opening
   openings/alt-NN.md alternate openings, file-name order
   lorebook.json      { name, entries: [ … ] }
@@ -117,6 +116,16 @@ my-card/
   README.md          notes; never sent to the provider
   .hearthroom/state.json   sync state written by the CLI
 ```
+
+On push, `rules.json`, `card.css` and `opening.html` follow one rule, and any one of them is
+enough (CLI 0.13.46 and later). A file the folder never had stays as it is on the site; an
+empty file, or one removed after this folder pushed or pulled it, is cleared there. Clearing
+`rules.json` also resets `mountTrigger`, `mountLayer`, `pageMode` and `cardFormat`. The push
+says what it kept and cleared, `card push --dry-run` lists what would be cleared, and
+`card check` lists what it can tell from the folder alone; restore the file to keep it. When
+the site's rules must be kept and cannot be read, the push stops before saving; push again
+later. With an older CLI, always keep `rules.json` next to the other two: without it, a push
+of `card.css` clears the site's rules, and `opening.html` is not sent.
 
 `type` is one of `companion`, `story`, `game`, `generator`. `playerName` is what
 the card calls the player; placeholder values such as 你 / user / you / player
@@ -413,7 +422,7 @@ Keep the card playable on `HOST_DENIED`. `NETWORK` leaves the result unverified.
 
 `card.css` (the website's **Card styles**) is installed once per chat page,
 without a match. Its 512 KiB UTF-8 limit is measured after asset URL rewriting. For cards and trial cards, `opening.html` has a separate 100 MB limit.
-Omit it to keep stored CSS; an empty file clears it. It sits above platform
+An empty file clears the stored CSS. It sits above platform
 defaults and theme, below display rules; use rules for overrides.
 
 ### Common style variables

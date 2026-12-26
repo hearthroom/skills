@@ -710,6 +710,18 @@ capability, event, node, variable, limit and sanitizer rule, produced from the
 chat page's source) is `../scripts/sandbox-contract.json`; this section is its
 prose.
 
+Multiplayer rooms (`sdk.room`) are in the inventory but are not open yet. Do not build a card
+on them or promise them to players; `sdk.capabilities().rooms` stays false and
+`hearthroom card check` warns. The names that belong to rooms:
+
+- Functions: `sdk.room.create` / `join` / `open` / `next` / `spectate` / `leave` / `end` /
+  `remove` / `update` / `info` / `members` / `connection` / `pending` / `messages` / `send` /
+  `forward` / `link` / `limits` / `now`, `sdk.room.data.get` / `set` / `remove` / `keys` /
+  `write` / `version`, and `sdk.room.lead.get` / `claim` / `pass` / `release`.
+- Events: `room:change`, `room:message`, `room:data`, `room:lead`, `room:end`.
+- Error codes: `OUTDATED`, `ROOM_UNAVAILABLE`, `ROOM_FULL`, `VERSION_MISMATCH`, `NOT_IN_ROOM`,
+  `NOT_ALLOWED`, `CONTENT_BLOCKED`.
+
 - Nodes: `[data-chat="root"]` (`data-theme` dark|light, `data-composer`,
   `data-chrome` standard|host|shell, `data-busy` 1 while a reply generates),
   `[data-chat="message"]` (`data-from` ai|user|system, `data-state`

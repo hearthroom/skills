@@ -585,6 +585,78 @@ exists on the page: other class names and the nesting of elements change without
 - `sharedState` in `rules.json` declares votes and counters. A push without the field
   keeps the server's copy, `{}` clears it. `hearthroom card state` shows, pauses and
   resets the numbers; author playtests and test accounts keep their own.
+- **Multiplayer rooms (sandbox cards only):** several signed-in players in one
+  room, each on their own device. Check `sdk.capabilities().rooms` first; when it
+  is false every `sdk.room` call fails with `NOT_SUPPORTED`, so keep a
+  single-player path. A page is in one room at a time, and nothing connects until
+  the card calls `create` or `join`. The room knows members, messages, shared
+  data and one lead; turns, seats and scores belong to your card.
+  - *Entering:* `sdk.room.pending()` returns `'invite'`, `'rejoin'` or `null`;
+    `sdk.room.create({capacity, spectators?, lead?, dataWriters?, graceSeconds?,
+    leadSeconds?, presence?})`; `sdk.room.join({code?, spectator?})` (omit `code`
+    to enter the pending room). Read current state synchronously with
+    `sdk.room.info`, `sdk.room.connection`, `sdk.room.members`, `sdk.room.limits`,
+    `sdk.room.link` and `sdk.room.now` (use `now()` for countdowns).
+    `sdk.room.open('invite'|'members'|'member', memberId?)` opens the platform's
+    own invite, roster, report, block and remove panels (must run inside a click
+    handler or fails with `UNAUTHORIZED`). `sdk.room.spectate` and
+    `sdk.room.leave`; host only: `sdk.room.update`, `sdk.room.remove`,
+    `sdk.room.end`, `sdk.room.next` (except `update({presence})`, which is lead
+    only; once `info().next` is set anyone may call `next()` to follow). Up to
+    32 players and 32 spectators.
+  - *Messages and shared data:* `sdk.room.send({text?, data?, to?, keep?, asLead?})`
+    with `to` `'everyone'` (default), `'lead'` or member ids (spectators may write
+    only to `'lead'`). Put player-typed text in `text` and card payloads in `data`:
+    reports, blocks and text rules read `text` only (`keep: false` reaches only
+    those online now; text ≤ 2,000 chars, message ≤ 16 KB). `sdk.room.messages`
+    reads kept messages visible to this player; `sdk.room.forward(seq, to)` lets
+    the lead forward a `'lead'` message unaltered under its author's name. Shared
+    data uses `sdk.room.data.get`, `sdk.room.data.keys`, `sdk.room.data.version`,
+    `sdk.room.data.set`, `sdk.room.data.remove` and atomic `sdk.room.data.write`
+    with per-key `readers`/`writers` and `ifVersion` (`OUTDATED` on conflict;
+    256 KB per key, 1 MB per room).
+  - *Lead and hidden information:* `sdk.room.lead.get`, `sdk.room.lead.claim`,
+    `sdk.room.lead.release` and `sdk.room.lead.pass`. One member's page drives the
+    game; if it drops or stays backgrounded past `leadSeconds`, the next online
+    member takes over from shared data alone, so write every step there and run
+    lead-only work only while `lead.get().self` is true. If two new leads in a row
+    stop within 30 seconds of taking over, handoff pauses (`info().leadPaused` is
+    true, `info().leadSlipped` lists who stopped when presence is visible, and
+    `claim`/`pass`/`next` fail with `NOT_ALLOWED`) until players pick who continues
+    or the last lead returns. The server delivers messages and keys only to their
+    addressed readers, so address secrets instead of hiding them in the DOM.
+  - *Events and errors:* `room:change`, `room:message`, `room:data`, `room:lead`,
+    `room:end` (none replayed to late subscribers: subscribe before reading
+    state). While `connection()` is `'reconnecting'`, disable controls and keep
+    the screen; `'replaced'` means another window took over (`join()` takes it
+    back). Errors: `ROOM_UNAVAILABLE`, `ROOM_FULL`, `VERSION_MISMATCH`
+    (`err.data.version`), `NOT_IN_ROOM`, `NOT_ALLOWED`, `CONFLICT`, `OUTDATED`,
+    `LIMIT_REACHED`, `RATE_LIMITED` (20 actions/s, 60 for lead). After `NETWORK`,
+    read current state before retrying.
+  - *AI funding (`roomFunding` and `room.role`):* single play ignores both. In a
+    room, a context runs only if its `contexts/<id>.json` declares `room`:
+    `{"role": "shared", "allowTakeover"?: true}` (covered by the room's chosen
+    funding mode) or `{"role": "personal", "optional": true}` (one member asks,
+    covers credits, and alone reads the answer; requires `"history": "none"` and
+    no `include`). In `card.json`, `roomFunding` declares `modes` (`"host"`,
+    `"split"`, or both), `spendingShown` (`"after_room"` default to avoid timing
+    leaks, or `"each_call"`), plus optional `seated` and `freeFallback`; omitting
+    `roomFunding` preserves the saved setting and `{}` clears it. Cards enabling
+    `host` or `split` funding need at least one `shared` context, and every
+    `personal` (or reserved `triggered`) context must declare `"optional": true`.
+  - *Local preview and current limits:* preview multi-player cards offline with
+    `hearthroom game preview <dir> --players N` (`2..32`, optional `--open`, zero
+    credits; cannot combine with `--check`). Current limits: (1) **no room
+    saves** — room state stays in `sdk.room.data` while the room is open and is
+    not persisted across closed rooms; (2) **no streaming in room AI** — room AI
+    replies arrive on completion rather than streaming; (3) **trial cards cannot
+    open rooms** — single-player previews, drafts and private trial cards report
+    `sdk.capabilities().rooms === false`, so live rooms require an owned card
+    (`card push --create`).
+  - *Privacy (checked in review):* never forward the player's main conversation
+    into a room without an explicit share action naming what is shared and with
+    whom; keep `muted: true` members and messages folded without telling others;
+    render all peer content as text, never HTML.
 - Do not start a first-run animation on `ready` alone; hydrate from replayed
   messages and `state:change`, and do not animate historical replays as new turns.
 - The page runs in a cross-origin iframe. Browser automation can take

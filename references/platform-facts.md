@@ -73,7 +73,7 @@ private material out of any model. Keep high-value private material out of a con
 with `playerLore: "allow"`.
 
 **Billing.** A context call is priced and settled like a main turn on the same model,
-and an off-peak price fixed at admission applies to it. A call that is silent for
+and an off-peak price fixed at admission applies to it. A forced tool call that writes text, picks the wrong tool or makes multiple calls ends `failed` (`forced_tool_missing`) and is charged for what the model used; an empty reply shares the player's daily free blank replies (`blankReply`); other outcomes follow `charged`. A call that is silent for
 2 minutes is stopped. Compaction a context triggers is charged at the standard rate.
 
 **Pacing.** A burst from many seats may wait its turn and still succeed. A steady,

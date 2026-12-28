@@ -666,7 +666,7 @@ exists on the page: other class names and the nesting of elements change without
   and every version share them; no other card can read them) and stay in that
   browser; older-version `localStorage` is copied in once before your script
   first runs, keys already set win (the platform's own `lt-sandbox-imported`
-  key records it). Keep cross-device state in `sdk.save`.
+  key records it). Keep cross-device state in `sdk.save`. For progress that matters, use fixed slots the player picks (such as `slot-1`, `slot-2`) rather than keying by conversation id: a player can delete a conversation, and one with no saved content is left out of the archive list.
 - Chinese script: the page shows replies in the script of the player's language, so the
   text a script reads back may be in the other one (topic `player`).
 - A card script that matches reply text must accept both scripts: the model
